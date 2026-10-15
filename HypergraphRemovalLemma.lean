@@ -5,7 +5,9 @@ Authors: Gabriel Dahia
 -/
 module  -- shake: keep-all
 
+public import HypergraphRemovalLemma.Ackermann
 public import HypergraphRemovalLemma.Average
+public import HypergraphRemovalLemma.Bounds
 public import HypergraphRemovalLemma.Bundle
 public import HypergraphRemovalLemma.CondExp
 public import HypergraphRemovalLemma.Counting
@@ -17,6 +19,7 @@ public import HypergraphRemovalLemma.MapCount
 public import HypergraphRemovalLemma.Mathlib.Combinatorics.Hypergraph.HypergraphLike
 public import HypergraphRemovalLemma.Mathlib.Combinatorics.HypergraphLike.Basic
 public import HypergraphRemovalLemma.Mathlib.Combinatorics.SimpleGraph.HypergraphLike
+public import HypergraphRemovalLemma.Parameters
 public import HypergraphRemovalLemma.Partite
 public import HypergraphRemovalLemma.Regularity
 public import HypergraphRemovalLemma.SetFamily

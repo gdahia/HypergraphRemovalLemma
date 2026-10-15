@@ -6,9 +6,11 @@ Authors: Gabriel Dahia
 module
 
 public import HypergraphRemovalLemma.Mathlib.Combinatorics.HypergraphLike.Basic
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Computability.Ackermann
 public import Mathlib.Data.Set.Card
 
+import HypergraphRemovalLemma.Bounds
 import HypergraphRemovalLemma.MapCount
 import HypergraphRemovalLemma.SetFamily
 import Mathlib.Data.Rat.Cast.Order
@@ -33,16 +35,19 @@ incident to each edge of `F` onto the set of vertices incident to some edge of `
 
 ## Main statements
 
-* `HypergraphLike.hom_removal`: for every `ε > 0` there is `δ > 0` such that, if every edge of `F`
-  has at most `k` incident vertices and there are at most `δ |V(G)| ^ |W|` homomorphisms from `F`
-  to `G`, then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that
-  every homomorphism maps the vertex set of an edge of `F` onto a member of `D`.
-* `HypergraphLike.copy_removal`: the same for injective homomorphisms.
+* `HypergraphLike.hom_removal`: if every edge of `F` has at most `k` incident vertices and there
+  are at most `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` to `G`,
+  then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every
+  homomorphism maps the vertex set of an edge of `F` onto a member of `D`.
+* `HypergraphLike.copy_removal`: the same for injective homomorphisms, with
+  `ack (2 * |W| + 12)`. At most `|W| ^ 2 |V(G)| ^ (|W| - 1)` maps are not injective, and the
+  extra level of the Ackermann function absorbs them.
 -/
 
 @[expose] public section
 
 open Function Set
+open HypergraphRemovalLemma (two_mul_ack_le two_mul_pow_le_ack)
 
 namespace HypergraphLike
 
@@ -96,25 +101,23 @@ lemma ncard_setOf_isHom_le_add [Finite W] (hG : V(G).Finite) :
   · exact .inl ⟨hφ, h⟩
   · exact .inr ⟨hφ.apply_mem_verts, h⟩
 
-/-- **The removal lemma for hypergraph-like structures.** For every `ε > 0` there is `δ > 0` such
-that the following holds. Let `F` be a hypergraph-like structure with vertices in `W` whose edges
-have at most `k` incident vertices, and `G` one with finitely many vertices. If there are at most
-`δ |V(G)| ^ |W|` homomorphisms from `F` to `G`, then there is a set `D` of at most `ε |V(G)| ^ k`
-vertex sets of edges of `G` such that every homomorphism maps the vertex set of an edge of `F`
-onto a member of `D`. -/
-theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ {V : Type v} {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁]
-      [HypergraphLike V I₂ E₂ Gr₂] (F : Gr₁) (G : Gr₂) (k : ℕ), V(G).Finite →
-      (∀ e ∈ E(F), (incVerts F e).ncard ≤ k) →
-      {φ : W → V | IsHom F G φ}.ncard ≤ δ * V(G).ncard ^ Fintype.card W →
-      ∃ D ⊆ incVerts G '' E(G), D.ncard ≤ ε * V(G).ncard ^ k ∧
-        ∀ φ, IsHom F G φ → ∃ e ∈ E(F), φ '' incVerts F e ∈ D := by
-  obtain ⟨δ, hδ, h⟩ := HypergraphRemovalLemma.setFamily_removal.{u, v} W hε
-  refine ⟨δ, hδ, ?_⟩
-  intro V _ _ _ _ _ _ _ _ F G k hG hk hcount
+/-- **The removal lemma for hypergraph-like structures.** Let `F` be a hypergraph-like structure
+with vertices in `W` whose edges have at most `k` incident vertices, and `G` one with finitely
+many vertices. If there are at most `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)`
+homomorphisms from `F` to `G`, then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of
+edges of `G` such that every homomorphism maps the vertex set of an edge of `F` onto a member of
+`D`. -/
+theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
+    {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁] [HypergraphLike V I₂ E₂ Gr₂]
+    (F : Gr₁) (G : Gr₂) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
+    (hcount : {φ : W → V | IsHom F G φ}.ncard ≤ (V(G).ncard : ℝ) ^ Fintype.card W /
+      ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊)) :
+    ∃ D ⊆ incVerts G '' E(G), D.ncard ≤ ε * V(G).ncard ^ k ∧
+      ∀ φ, IsHom F G φ → ∃ e ∈ E(F), φ '' incVerts F e ∈ D := by
   have := hG.fintype
   rw [ncard_eq_toFinset_card' V(G), toFinset_card] at hcount ⊢
-  obtain ⟨D, hD, hDcard, hDhom⟩ := h V(G) (incVerts F '' E(F))
+  obtain ⟨D, hD, hDcard, hDhom⟩ := HypergraphRemovalLemma.setFamily_removal W hε V(G)
+    (incVerts F '' E(F))
     {t | Subtype.val '' t ∈ incVerts G '' E(G)} k (forall_mem_image.mpr hk)
     ((Nat.cast_le.mpr ((ncard_le_ncard fun _ h ↦ isHom_val_comp_iff.mpr h).trans
       (ncard_setOf_isHom_val_comp_le hG))).trans hcount)
@@ -125,53 +128,58 @@ theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
     (isHom_val_comp_iff.mp hφ)
   exact ⟨e, he, _, hs, image_image _ _ _⟩
 
-private lemma cast_le_half_mul_pow {N n m : ℕ} {δ : ℝ} (hδ : 0 < δ)
-    (hN : N * n ≤ m ^ 2 * n ^ m) (hn : 2 * m ^ 2 / δ + 1 ≤ n) : N ≤ δ / 2 * n ^ m := by
+private lemma cast_le_div_div_two {N n m : ℕ} {b : ℝ} (hb : 0 < b)
+    (hN : N * n ≤ m ^ 2 * n ^ m) (hn : 2 * m ^ 2 * b + 1 ≤ n) : N ≤ n ^ m / b / 2 := by
   have hn0 : (0 : ℝ) < n := lt_of_lt_of_le (by positivity) hn
-  have hm : (m : ℝ) ^ 2 ≤ δ / 2 * n := by
-    linarith [(div_le_iff₀ hδ).mp ((le_add_of_nonneg_right zero_le_one).trans hn)]
+  rw [div_div, le_div_iff₀ (by positivity)]
   refine le_of_mul_le_mul_right ?_ hn0
-  refine (by exact_mod_cast hN : (N : ℝ) * n ≤ (m : ℝ) ^ 2 * (n : ℝ) ^ m).trans ?_
-  exact (mul_le_mul_of_nonneg_right hm (pow_nonneg hn0.le m)).trans_eq (by ring)
+  linarith [mul_le_mul_of_nonneg_left (by exact_mod_cast hN : (N : ℝ) * n ≤ (m : ℝ) ^ 2 * n ^ m)
+    (by positivity : (0 : ℝ) ≤ 2 * b), mul_le_mul_of_nonneg_right hn (pow_nonneg hn0.le m),
+    pow_nonneg hn0.le m]
 
-private lemma lt_one_of_le_mul_pow {x δ t n : ℝ} {m : ℕ} (ht : 0 < t)
-    (hδ : δ ≤ 1 / (2 * t ^ m)) (hn0 : 0 ≤ n) (hn : n ≤ t) (hx : x ≤ δ * n ^ m) : x < 1 := by
-  refine hx.trans_lt ((mul_le_mul hδ (pow_le_pow_left₀ hn0 hn m) (by positivity)
-    (by positivity)).trans_lt ?_)
-  rw [div_mul_eq_mul_div, one_mul, div_lt_one (by positivity)]
-  linarith [pow_pos ht m]
+private lemma div_le_div_div_two {x a b : ℝ} (hx : 0 ≤ x) (hb : 0 < b) (h : 2 * b ≤ a) :
+    x / a ≤ x / b / 2 := by
+  rw [div_div, mul_comm]
+  exact div_le_div_of_nonneg_left hx (by positivity) h
 
-/-- **The removal lemma for copies in hypergraph-like structures.** For every `ε > 0` there is
-`δ > 0` such that the following holds. Let `F` be a hypergraph-like structure with vertices in `W`
-whose edges have at most `k` incident vertices, and `G` one with finitely many vertices. If there
-are at most `δ |V(G)| ^ |W|` injective homomorphisms from `F` to `G`, then there is a set `D` of at
-most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every injective homomorphism maps the
-vertex set of an edge of `F` onto a member of `D`. -/
-theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ {V : Type v} {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁]
-      [HypergraphLike V I₂ E₂ Gr₂] (F : Gr₁) (G : Gr₂) (k : ℕ), V(G).Finite →
-      (∀ e ∈ E(F), (incVerts F e).ncard ≤ k) →
-      {φ : W → V | IsHom F G φ ∧ Injective φ}.ncard ≤ δ * V(G).ncard ^ Fintype.card W →
-      ∃ D ⊆ incVerts G '' E(G), D.ncard ≤ ε * V(G).ncard ^ k ∧
-        ∀ φ, IsHom F G φ → Injective φ → ∃ e ∈ E(F), φ '' incVerts F e ∈ D := by
-  obtain ⟨δ, hδ, h⟩ := hom_removal W hε
-  refine ⟨min (δ / 2) (1 / (2 * (2 * (Fintype.card W : ℝ) ^ 2 / δ + 1) ^ Fintype.card W)),
-    by positivity, ?_⟩
-  intro V _ _ _ _ _ _ _ _ F G k hG hk hcount
-  rcases le_or_gt (2 * (Fintype.card W : ℝ) ^ 2 / δ + 1) (V(G).ncard : ℝ) with hn | hn
-  · refine (h F G k hG hk ?_).imp fun D ⟨hD, hDcard, hDhom⟩ ↦ ⟨hD, hDcard, fun φ hφ _ ↦ hDhom φ hφ⟩
+private lemma lt_one_of_le_div_pow {x a t n : ℝ} {m : ℕ} (ht : 0 < t) (ha : 2 * t ^ m ≤ a)
+    (hn0 : 0 ≤ n) (hn : n ≤ t) (hx : x ≤ n ^ m / a) : x < 1 := by
+  refine hx.trans_lt ?_
+  rw [div_lt_one (by linarith [pow_pos ht m])]
+  linarith [pow_le_pow_left₀ hn0 hn m, pow_pos ht m]
+
+/-- **The removal lemma for copies in hypergraph-like structures.** Let `F` be a hypergraph-like
+structure with vertices in `W` whose edges have at most `k` incident vertices, and `G` one with
+finitely many vertices. If there are at most
+`|V(G)| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` injective homomorphisms from `F` to `G`,
+then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every
+injective homomorphism maps the vertex set of an edge of `F` onto a member of `D`. -/
+theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
+    {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁] [HypergraphLike V I₂ E₂ Gr₂]
+    (F : Gr₁) (G : Gr₂) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
+    (hcount : {φ : W → V | IsHom F G φ ∧ Injective φ}.ncard ≤
+      (V(G).ncard : ℝ) ^ Fintype.card W /
+        ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
+    ∃ D ⊆ incVerts G '' E(G), D.ncard ≤ ε * V(G).ncard ^ k ∧
+      ∀ φ, IsHom F G φ → Injective φ → ∃ e ∈ E(F), φ '' incVerts F e ∈ D := by
+  have hs : 1 ≤ Fintype.card W + ⌈1 / ε⌉₊ := by grind [Nat.ceil_pos.mpr (one_div_pos.mpr hε)]
+  rcases le_or_gt (2 * (Fintype.card W : ℝ) ^ 2 *
+    ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊) + 1) (V(G).ncard : ℝ) with hn | hn
+  · refine (hom_removal W hε F G k hG hk ?_).imp
+      fun D ⟨hD, hDcard, hDhom⟩ ↦ ⟨hD, hDcard, fun φ hφ _ ↦ hDhom φ hφ⟩
     refine (Nat.cast_le.mpr (ncard_setOf_isHom_le_add hG)).trans ?_
     rw [Nat.cast_add]
-    linarith [cast_le_half_mul_pow hδ
+    linarith [cast_le_div_div_two (Nat.cast_pos.mpr (ack_pos _ _))
       (HypergraphRemovalLemma.ncard_forall_mem_and_not_injective_mul_le hG) hn,
-      hcount.trans (mul_le_mul_of_nonneg_right (min_le_left _ _)
-        (pow_nonneg (Nat.cast_nonneg _) _))]
+      hcount.trans (div_le_div_div_two (by positivity) (Nat.cast_pos.mpr (ack_pos _ _))
+        (by exact_mod_cast two_mul_ack_le (L := 2 * Fintype.card W + 11) (by grind) hs))]
   · refine ⟨∅, empty_subset _, by simpa using by positivity, ?_⟩
     intro φ hφ hinj
-    exact absurd ⟨hφ, hinj⟩ (eq_empty_iff_forall_notMem.mp
+    refine absurd ⟨hφ, hinj⟩ (eq_empty_iff_forall_notMem.mp
       (HypergraphRemovalLemma.eq_empty_of_ncard_lt_one
         ((finite_setOf_isHom hG).subset fun _ ↦ And.left)
-        (lt_one_of_le_mul_pow (by positivity) (min_le_right _ _) (Nat.cast_nonneg _) hn.le
-          hcount)) φ)
+        (lt_one_of_le_div_pow (by positivity) ?_ (Nat.cast_nonneg _) hn.le hcount)) φ)
+    exact_mod_cast two_mul_pow_le_ack (L := 2 * Fintype.card W + 11) (by grind)
+      (Nat.le_add_right _ _) hs
 
 end HypergraphLike

@@ -9,6 +9,7 @@ public import HypergraphRemovalLemma.HypergraphLike.Removal
 public import HypergraphRemovalLemma.Mathlib.Combinatorics.SimpleGraph.HypergraphLike
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 
+import HypergraphRemovalLemma.Bounds
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
@@ -24,13 +25,13 @@ simple graphs from the removal lemma for hypergraph-like structures.
 
 ## Main statements
 
-* `SimpleGraph.copy_removal`: for every `ε > 0` there is `δ > 0` such that every graph `G` on a
-  finite type `V` with at most `δ |V| ^ |W|` labelled copies of `H` has a subgraph `G'` without
-  copies of `H` that misses at most `ε |V| ^ 2` edges of `G`.
-* `SimpleGraph.DeleteFar.le_labelledCopyCount`: for every `ε > 0` there is `δ > 0` such that
-  every graph `G` from which at least `ε |V| ^ 2` edges must be deleted to remove all copies of
-  `H` has at least `δ |V| ^ |W|` labelled copies of `H`. This generalises Mathlib's
-  `SimpleGraph.FarFromTriangleFree.le_card_cliqueFinset`.
+* `SimpleGraph.copy_removal`: every graph `G` on a finite type `V` with at most
+  `|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H` has a subgraph `G'`
+  without copies of `H` that misses at most `ε |V| ^ 2` edges of `G`.
+* `SimpleGraph.DeleteFar.le_labelledCopyCount`: every graph `G` from which at least `ε |V| ^ 2`
+  edges must be deleted to remove all copies of `H` has at least
+  `|V| ^ |W| / ack (2 * |W| + 13) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H`. This generalises
+  Mathlib's `SimpleGraph.FarFromTriangleFree.le_card_cliqueFinset`.
 -/
 
 public section
@@ -89,59 +90,54 @@ private lemma free_deleteEdges_edgesOf {D : Set (Set V)}
   obtain ⟨hadj, hnot⟩ := deleteEdges_adj.mp (f.toHom.map_adj he)
   exact hnot ⟨hadj, heD⟩
 
-/-- For every `ε > 0` there is `δ > 0` such that every graph `G` with at most `δ |V| ^ |W|`
-labelled copies of `H` has a set of at most `ε |V| ^ 2` edges whose deletion removes all copies of
-`H`. -/
-lemma exists_subset_edgeSet_free_deleteEdges (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ {V : Type v} [Fintype V] (H : SimpleGraph W) (G : SimpleGraph V),
-      G.labelledCopyCount H ≤ δ * Fintype.card V ^ Fintype.card W →
-      ∃ s ⊆ G.edgeSet, s.ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free (G.deleteEdges s) := by
-  obtain ⟨δ, hδ, h⟩ := HypergraphLike.copy_removal W hε
-  refine ⟨δ, hδ, ?_⟩
-  intro V _ H G hcount
+/-- Every graph `G` with at most `|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies
+of `H` has a set of at most `ε |V| ^ 2` edges whose deletion removes all copies of `H`. -/
+lemma exists_subset_edgeSet_free_deleteEdges (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε)
+    {V : Type v} [Fintype V] (H : SimpleGraph W) (G : SimpleGraph V)
+    (hcount : G.labelledCopyCount H ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
+      ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
+    ∃ s ⊆ G.edgeSet, s.ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free (G.deleteEdges s) := by
   rw [labelledCopyCount_eq_ncard, ← ncard_hypergraphLike_verts G] at hcount
-  obtain ⟨D, -, hDcard, hD⟩ := h H G 2 Set.finite_univ (fun _ he ↦ (ncard_incVerts he).le) hcount
+  obtain ⟨D, -, hDcard, hD⟩ := HypergraphLike.copy_removal W hε H G 2 Set.finite_univ
+    (fun _ he ↦ (ncard_incVerts he).le) hcount
   rw [ncard_hypergraphLike_verts] at hDcard
   exact ⟨edgesOf G D, fun _ ↦ And.left, (Nat.cast_le.mpr (ncard_edgesOf_le D)).trans hDcard,
     free_deleteEdges_edgesOf hD⟩
 
-/-- **The graph removal lemma.** For every `ε > 0` there is `δ > 0` such that every graph `G` on
-a finite type `V` with at most `δ |V| ^ |W|` labelled copies of `H` has a subgraph `G'` without
-copies of `H` that misses at most `ε |V| ^ 2` edges of `G`. -/
-theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ {V : Type v} [Fintype V] (H : SimpleGraph W) (G : SimpleGraph V),
-      G.labelledCopyCount H ≤ δ * Fintype.card V ^ Fintype.card W →
-      ∃ G' ≤ G, (G.edgeSet \ G'.edgeSet).ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free G' := by
-  obtain ⟨δ, hδ, h⟩ := exists_subset_edgeSet_free_deleteEdges W hε
-  refine ⟨δ, hδ, ?_⟩
-  intro V _ H G hcount
-  obtain ⟨s, hs, hscard, hfree⟩ := h H G hcount
+/-- **The graph removal lemma.** Every graph `G` on a finite type `V` with at most
+`|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H` has a subgraph `G'`
+without copies of `H` that misses at most `ε |V| ^ 2` edges of `G`. -/
+theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v} [Fintype V]
+    (H : SimpleGraph W) (G : SimpleGraph V)
+    (hcount : G.labelledCopyCount H ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
+      ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
+    ∃ G' ≤ G, (G.edgeSet \ G'.edgeSet).ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free G' := by
+  obtain ⟨s, hs, hscard, hfree⟩ := exists_subset_edgeSet_free_deleteEdges W hε H G hcount
   refine ⟨G.deleteEdges s, deleteEdges_le s, ?_, hfree⟩
   rwa [edgeSet_deleteEdges, Set.sdiff_sdiff_cancel_left hs]
 
-private lemma mul_zero_pow_le_labelledCopyCount [Fintype W] [Fintype V] {δ : ℝ} (hδ : δ ≤ 1) :
-    δ * 0 ^ Fintype.card W ≤ G.labelledCopyCount H := by
+private lemma zero_pow_div_le_labelledCopyCount [Fintype W] [Fintype V] {a : ℝ} (ha : 1 ≤ a) :
+    0 ^ Fintype.card W / a ≤ G.labelledCopyCount H := by
   rcases Nat.eq_zero_or_pos (Fintype.card W) with hW | hW
   · have : IsEmpty W := Fintype.card_eq_zero_iff.mp hW
-    simpa [hW] using hδ
+    simpa [hW] using inv_le_one_of_one_le₀ ha
   · simp [hW.ne']
 
-/-- **The graph removal lemma.** For every `ε > 0` there is `δ > 0` such that every graph `G` on
-a finite type `V` from which at least `ε |V| ^ 2` edges must be deleted to remove all copies of
-`H` has at least `δ |V| ^ |W|` labelled copies of `H`. -/
-theorem DeleteFar.le_labelledCopyCount (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ {V : Type v} [Fintype V] (H : SimpleGraph W) (G : SimpleGraph V)
-      [Fintype G.edgeSet], G.DeleteFar H.Free (ε * Fintype.card V ^ 2) →
-      δ * Fintype.card V ^ Fintype.card W ≤ G.labelledCopyCount H := by
-  obtain ⟨δ, hδ, h⟩ := exists_subset_edgeSet_free_deleteEdges W (half_pos hε)
-  refine ⟨min δ 1, by positivity, ?_⟩
-  intro V _ H G _ hfar
+/-- **The graph removal lemma.** Every graph `G` on a finite type `V` from which at least
+`ε |V| ^ 2` edges must be deleted to remove all copies of `H` has at least
+`|V| ^ |W| / ack (2 * |W| + 13) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H`. -/
+theorem DeleteFar.le_labelledCopyCount (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε)
+    {V : Type v} [Fintype V] (H : SimpleGraph W) (G : SimpleGraph V) [Fintype G.edgeSet]
+    (hfar : G.DeleteFar H.Free (ε * Fintype.card V ^ 2)) :
+    (Fintype.card V : ℝ) ^ Fintype.card W /
+      ack (2 * Fintype.card W + 13) (Fintype.card W + ⌈1 / ε⌉₊) ≤ G.labelledCopyCount H := by
   rcases Nat.eq_zero_or_pos (Fintype.card V) with hV | hV
   · rw [hV, Nat.cast_zero]
-    exact mul_zero_pow_le_labelledCopyCount (min_le_right _ _)
+    exact zero_pow_div_le_labelledCopyCount (by exact_mod_cast ack_pos _ _)
   · by_contra! hlt
-    obtain ⟨s, hs, hscard, hfree⟩ := h H G
-      (hlt.le.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)))
+    obtain ⟨s, hs, hscard, hfree⟩ := exists_subset_edgeSet_free_deleteEdges W (half_pos hε) H G
+      (hlt.le.trans (div_le_div_of_nonneg_left (by positivity) (Nat.cast_pos.mpr (ack_pos _ _))
+        (by exact_mod_cast HypergraphRemovalLemma.ack_ceil_div_two_le hε (by grind))))
     classical
     have hle := hfar (s := s.toFinset) (by simpa using hs) (by simpa using hfree)
     rw [← Set.ncard_eq_toFinset_card'] at hle

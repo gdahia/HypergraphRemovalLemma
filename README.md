@@ -15,27 +15,29 @@ A set of maps $J \to V$ depends only on $e \subseteq J$ if membership in it is d
 restriction of the map to $e$. Such a set is the set of edges, between the parts indexed by $e$, of
 a $J$-partite hypergraph all of whose parts are $V$.
 
+The bounds are stated with Mathlib's Ackermann function `ack`. For $\varepsilon > 0$ and a finite
+type $J$ with $n$ elements, let $A_L = \operatorname{ack}(2n + L, n + \lceil 1/\varepsilon \rceil)$.
+
 **The partite hypergraph removal lemma** (`HypergraphRemovalLemma.partite_removal`). Let $J$ be a
-finite type. For every $\varepsilon > 0$ there is $\delta > 0$ such that the following holds for
-every finite type $V$. Let $H$ be a family of subsets of $J$ and, for $e \in H$, let $E_e$ be a set
-of maps $J \to V$ that depends only on $e$. If at most $\delta |V|^{|J|}$ maps lie in $E_e$ for
-every $e \in H$, then there are $E'_e \subseteq E_e$, depending only on $e$ and with
-$|E_e \setminus E'_e| \le \varepsilon |V|^{|J|}$, such that no map lies in $E'_e$ for every
-$e \in H$.
+finite type with $n$ elements, $V$ a finite type and $\varepsilon > 0$. Let $H$ be a family of
+subsets of $J$ and, for $e \in H$, let $E_e$ be a set of maps $J \to V$ that depends only on $e$.
+If at most $|V|^n / A_{10}$ maps lie in $E_e$ for every $e \in H$, then there are
+$E'_e \subseteq E_e$, depending only on $e$ and with
+$|E_e \setminus E'_e| \le \varepsilon |V|^n$, such that no map lies in $E'_e$ for every $e \in H$.
 
-**The hypergraph removal lemma** (`Hypergraph.copy_removal`). Let $W$ be a finite type. For every
-$\varepsilon > 0$ there is $\delta > 0$ such that the following holds. Let $F$ be a hypergraph on
-$W$ whose edges have at most $k$ vertices, and let $G$ be a hypergraph with finitely many vertices.
-If there are at most $\delta |V(G)|^{|W|}$ injective maps from $W$ to the vertices of $G$ that send
-the edges of $F$ onto edges of $G$, then one can delete at most $\varepsilon |V(G)|^k$ edges of $G$
-so that no such map remains.
+**The hypergraph removal lemma** (`Hypergraph.copy_removal`). Let $W$ be a finite type with $n$
+elements and $\varepsilon > 0$. Let $F$ be a hypergraph on $W$ whose edges have at most $k$
+vertices, and let $G$ be a hypergraph with finitely many vertices. If there are at most
+$|V(G)|^n / A_{12}$ injective maps from $W$ to the vertices of $G$ that send the edges of $F$ onto
+edges of $G$, then one can delete at most $\varepsilon |V(G)|^k$ edges of $G$ so that no such map
+remains.
 
-**The graph removal lemma** (`SimpleGraph.copy_removal`). Let $W$ be a finite type. For every
-$\varepsilon > 0$ there is $\delta > 0$ such that every graph $G$ on a finite type $V$ with at most
-$\delta |V|^{|W|}$ labelled copies of a graph $H$ on $W$ has a subgraph $G'$ without copies of $H$
-that misses at most $\varepsilon |V|^2$ edges of $G$.
+**The graph removal lemma** (`SimpleGraph.copy_removal`). Let $W$ be a finite type with $n$
+elements and $\varepsilon > 0$. Every graph $G$ on a finite type $V$ with at most $|V|^n / A_{12}$
+labelled copies of a graph $H$ on $W$ has a subgraph $G'$ without copies of $H$ that misses at
+most $\varepsilon |V|^2$ edges of $G$.
 
-In each statement $\delta$ depends only on $\varepsilon$ and on $J$ or $W$. It is not explicit.
+The levels $2n + 10$ and $2n + 12$ are not optimized.
 
 [Solution.lean](Solution.lean) proves the three statements.
 [Challenge.lean](Challenge.lean) contains them in terms of Mathlib alone, with `sorry`
@@ -46,11 +48,12 @@ The library has these further statements.
 
 | Declaration | Statement |
 | --- | --- |
-| `HypergraphRemovalLemma.setFamily_removal` | The removal lemma for homomorphisms between families of sets: maps $x : W \to V$ with $x(s) \in \mathcal{G}$ for every $s \in \mathcal{F}$ |
-| `HypergraphLike.hom_removal`, `HypergraphLike.copy_removal` | The removal lemma for homomorphisms and for injective homomorphisms between hypergraph-like structures |
-| `Hypergraph.hom_removal` | The hypergraph removal lemma for homomorphisms |
-| `SimpleGraph.DeleteFar.le_labelledCopyCount` | A graph from which at least $\varepsilon \lvert V \rvert^2$ edges must be deleted to remove all copies of $H$ has at least $\delta \lvert V \rvert^{\lvert W \rvert}$ labelled copies of $H$ |
-| `HypergraphRemovalLemma.exists_isRegularAt` | The regularity lemma |
+| `HypergraphRemovalLemma.setFamily_removal` | The removal lemma for homomorphisms between families of sets: maps $x : W \to V$ with $x(s) \in \mathcal{G}$ for every $s \in \mathcal{F}$, with the bound $A_{11}$ |
+| `HypergraphLike.hom_removal`, `HypergraphLike.copy_removal` | The removal lemma for homomorphisms and for injective homomorphisms between hypergraph-like structures, with the bounds $A_{11}$ and $A_{12}$ |
+| `Hypergraph.hom_removal` | The hypergraph removal lemma for homomorphisms, with the bound $A_{11}$ |
+| `SimpleGraph.DeleteFar.le_labelledCopyCount` | A graph from which at least $\varepsilon \lvert V \rvert^2$ edges must be deleted to remove all copies of $H$ has at least $\lvert V \rvert^{n} / A_{13}$ labelled copies of $H$ |
+| `HypergraphRemovalLemma.exists_isRegularAt` | The regularity lemma, with the explicit bound `regularityBound` for the size of the families |
+| `HypergraphRemovalLemma.Parameters.familyBound_le_ack` | The families of the regular system in the removal lemma have size at most $\operatorname{ack}(2n + 9, n + E)$, where $E = \lceil 1/\varepsilon \rceil$ |
 | `HypergraphRemovalLemma.abs_expect_ind_copies_sub_prod_le` | The counting lemma |
 
 `SimpleGraph.DeleteFar.le_labelledCopyCount` generalises Mathlib's
@@ -108,21 +111,36 @@ size, where the paper uses a quotient of $K \times \lbrace 0, 1 \rbrace$.
 
 *Removal.* A map is bad at $e$ if its atom in $\mathcal{B}_e$ has relative density less than a
 threshold or $b$ is large on average around it. The threshold is
-$\varepsilon / (2^{|J| + 1} 2^m)$, where $m$ is the largest size of a family $\mathcal{B}_f$ with
-$|f| = |e|$; the paper uses $1 / \log F(M_j)$. Few maps are bad. The set $E'_e$ is $E_e$ without
-the maps that are bad at some $f \subseteq e$. If a map lay in every $E'_e$, its atoms would
-satisfy the hypotheses of the counting lemma, and the maps in all these atoms, which lie in every
-$E_e$, would be more than the hypothesis allows.
+$1 / (2^{|J| + 1} 2^m E)$, where $E = \lceil 1/\varepsilon \rceil$ and $m$ is the largest size of
+a family $\mathcal{B}_f$ with $|f| = |e|$; the paper uses $1 / \log F(M_j)$. Few maps are bad. The
+set $E'_e$ is $E_e$ without the maps that are bad at some $f \subseteq e$. If a map lay in every
+$E'_e$, its atoms would satisfy the hypotheses of the counting lemma, and the maps in all these
+atoms, which lie in every $E_e$, would be more than the hypothesis allows.
+
+*Bounds.* All the parameters are reciprocals of natural numbers built from $n = |J|$, $E$ and the
+size $m$ of the families by sums, products and powers. Such a number is a bounded number of
+applications of $\operatorname{ack}(5, \cdot)$ above $\max(n + E, m)$. The regularity lemma is
+regular at the sets of size $j$ for $j = n, n - 1, \dots, 0$. Each of these $n + 1$ steps iterates
+a function that is a bounded number of applications of the bound of the previous step, a number of
+times that is a bounded number of applications of $\operatorname{ack}(5, \cdot)$, and so raises
+the level of the Ackermann function by two, starting from level $7$. The families of the regular
+system therefore have size at most $\operatorname{ack}(2n + 9, n + E)$, and the density in the
+partite removal lemma is more than $1 / \operatorname{ack}(2n + 10, n + E)$. Each derived form
+loses one level: replacing $\varepsilon$ by $\varepsilon / 2^n$ in the deduction for set families,
+and absorbing the maps that are not injective in the deduction for copies.
 
 | Files in `HypergraphRemovalLemma/` | Contents |
 | --- | --- |
 | `Average.lean` | Averages over $K \to V$ and changes of variables |
 | `CondExp.lean` | Atoms, conditional expectation and energy of a finite family of sets |
 | `Discrepancy.lean` | Systems of families, discrepancy and the energy increment |
-| `Regularity.lean` | The regularity lemma |
+| `Regularity.lean` | The regularity lemma, with an explicit bound |
 | `Bundle.lean` | Bundles, their copies and the doubled bundle |
 | `Counting.lean` | The counting lemma |
 | `Good.lean` | Bad points, their density, and the regular family of a point that is bad nowhere |
+| `Parameters.lean` | The parameters of the partite removal lemma |
+| `Ackermann.lean` | Numbers below a bounded number of applications of `ack`, taken from `Ackermann.lean` of [DensityHalesJewett](https://github.com/gdahia/DensityHalesJewett) |
+| `Bounds.lean` | The bounds of the regularity lemma and of the removal lemmas by the Ackermann function |
 | `Partite.lean` | The partite removal lemma |
 | `MapCount.lean` | Counting maps $W \to V$ with a restriction in a given set, and maps that are not injective |
 | `SetFamily.lean` | The removal lemma for families of sets |
@@ -134,9 +152,10 @@ the use of AI coding agents.
 
 ## Verification
 
-`Challenge.lean` states the three removal lemmas above as
-`HypergraphRemovalLemma.partite_hypergraph_removal`, `HypergraphRemovalLemma.hypergraph_removal`
-and `HypergraphRemovalLemma.graph_removal`. It imports Mathlib alone and leaves the proofs as
+`Challenge.lean` states the three removal lemmas above, with the bounds $A_{10}$, $A_{12}$ and
+$A_{12}$, as `HypergraphRemovalLemma.partite_hypergraph_removal`,
+`HypergraphRemovalLemma.hypergraph_removal` and `HypergraphRemovalLemma.graph_removal`. It imports
+Mathlib alone and leaves the proofs as
 `sorry`; a copy of a hypergraph is written out as an injective map of the vertices that sends edges
 onto edges. `Solution.lean` proves the same declarations from `partite_removal`,
 `Hypergraph.copy_removal` and `SimpleGraph.copy_removal`.

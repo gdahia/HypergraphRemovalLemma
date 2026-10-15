@@ -5,9 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Computability.Ackermann
 public import Mathlib.Data.Set.Card
 
+import HypergraphRemovalLemma.Bounds
 import HypergraphRemovalLemma.MapCount
 import HypergraphRemovalLemma.Partite
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -23,10 +25,10 @@ Let `ℱ` be a family of subsets of a finite type `W` and `𝒢` a family of sub
 
 ## Main statements
 
-* `setFamily_removal`: for every `ε > 0` there is `δ > 0` such that, if every member of `ℱ` has
-  at most `k` elements and there are at most `δ |V| ^ |W|` homomorphisms from `ℱ` to `𝒢`, then
-  there is `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every homomorphism maps a member of `ℱ` onto a
-  member of `D`.
+* `setFamily_removal`: if every member of `ℱ` has at most `k` elements and there are at most
+  `|V| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `ℱ` to `𝒢`, then there is
+  `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every homomorphism maps a member of `ℱ` onto a member
+  of `D`.
 -/
 
 public section
@@ -89,31 +91,30 @@ private lemma ncard_removed_le [Fintype V] {S' : Finset W → Set (W → V)} {ε
     refine (mul_le_mul_of_nonneg_right (card_members_le ℱ) (by positivity)).trans_eq ?_
     field_simp
 
-/-- **The removal lemma for set families.** For every `ε > 0` there is `δ > 0` such that the
-following holds for every finite `V`. Let `ℱ` be a family of subsets of `W`, each with at most
-`k` elements, and `𝒢` a family of subsets of `V`. If at most `δ |V| ^ |W|` maps `x : W → V` send
-every member of `ℱ` onto a member of `𝒢`, then there is `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that
-every such map sends a member of `ℱ` onto a member of `D`. -/
-theorem setFamily_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (V : Type v) [Fintype V] (ℱ : Set (Set W)) (𝒢 : Set (Set V)) (k : ℕ),
-      (∀ s ∈ ℱ, s.ncard ≤ k) →
-      {x : W → V | ∀ s ∈ ℱ, x '' s ∈ 𝒢}.ncard ≤ δ * Fintype.card V ^ Fintype.card W →
-      ∃ D ⊆ 𝒢, D.ncard ≤ ε * Fintype.card V ^ k ∧
-        ∀ x : W → V, (∀ s ∈ ℱ, x '' s ∈ 𝒢) → ∃ s ∈ ℱ, x '' s ∈ D := by
-  obtain ⟨δ, hδ, h⟩ := partite_removal.{u, v} W (ε := ε / 2 ^ Fintype.card W) (by positivity)
-  refine ⟨min δ (1 / 2), by positivity, ?_⟩
-  intro V _ ℱ 𝒢 k hk hcount
+/-- **The removal lemma for set families.** Let `V` be finite, `ℱ` a family of subsets of `W`,
+each with at most `k` elements, and `𝒢` a family of subsets of `V`. If at most
+`|V| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` maps `x : W → V` send every member of `ℱ` onto
+a member of `𝒢`, then there is `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every such map sends a
+member of `ℱ` onto a member of `D`. -/
+theorem setFamily_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) (V : Type v) [Fintype V]
+    (ℱ : Set (Set W)) (𝒢 : Set (Set V)) (k : ℕ) (hk : ∀ s ∈ ℱ, s.ncard ≤ k)
+    (hcount : {x : W → V | ∀ s ∈ ℱ, x '' s ∈ 𝒢}.ncard ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
+      ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊)) :
+    ∃ D ⊆ 𝒢, D.ncard ≤ ε * Fintype.card V ^ k ∧
+      ∀ x : W → V, (∀ s ∈ ℱ, x '' s ∈ 𝒢) → ∃ s ∈ ℱ, x '' s ∈ D := by
   rcases Nat.eq_zero_or_pos (Fintype.card V) with hV | hV
   · refine ⟨∅, Set.empty_subset _, by simpa using by positivity, ?_⟩
     intro x hx
     refine absurd hx (Set.eq_empty_iff_forall_notMem.mp (eq_empty_of_ncard_lt_one (Set.toFinite _)
       (hcount.trans_lt ?_)) x)
-    rw [hV, Nat.cast_zero]
-    exact (mul_le_of_le_one_right (by positivity) (pow_le_one₀ le_rfl zero_le_one)).trans_lt
-      ((min_le_right _ _).trans_lt one_half_lt_one)
-  · obtain ⟨S', hS', hx⟩ := h V (members ℱ) (homsAt 𝒢) (fun s _ ↦ dependsOn_homsAt s)
+    rw [hV, Nat.cast_zero, div_lt_one (by exact_mod_cast ack_pos _ _)]
+    exact (pow_le_one₀ le_rfl zero_le_one).trans_lt (by exact_mod_cast one_lt_ack_succ_left _ _)
+  · obtain ⟨S', hS', hx⟩ := partite_removal W (ε := ε / 2 ^ Fintype.card W) (by positivity) V
+      (members ℱ) (homsAt 𝒢) (fun s _ ↦ dependsOn_homsAt s)
       ((Nat.cast_le.mpr (Set.ncard_le_ncard setOf_forall_members_subset)).trans
-        (hcount.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity))))
+        (hcount.trans (div_le_div_of_nonneg_left (by positivity)
+          (by exact_mod_cast ack_pos _ _)
+          (by exact_mod_cast ack_ceil_div_two_pow_le hε (by grind)))))
     choose _ hdep hcard using hS'
     refine ⟨removed 𝒢 ℱ S', removed_subset S', ncard_removed_le hε hV hk hdep hcard, ?_⟩
     intro x hx'

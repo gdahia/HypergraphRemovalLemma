@@ -27,6 +27,7 @@ paper.
   `τ` in mean square, in total, and every atom of `ℬ e` has `e`-discrepancy at most `κ` with
   respect to `𝒮'`.
 * `levelCard ℬ j`, `maxCard ℬ`: the largest size of a family `ℬ f` with `#f = j`, and of all.
+* `regularityBound n τ κ D m`: the bound for the size of the families in the regularity lemma.
 
 ## Main statements
 
@@ -35,10 +36,10 @@ paper.
 * `exists_coarse_fine`: there are a coarse system of bounded size `M` and a finer system with
   almost the same total energy, such that the discrepancies with respect to the finer system are
   at most `δ M`, for a given function `δ`.
-* `exists_isRegularAt`: every system of bounded size can be enlarged to one of bounded size that
-  is regular at every `e` with `#e < D`, where the mean square bound at `e` is a given function of
-  the sizes of the families at the level of `e` and the discrepancy bound is a given function of
-  the sizes of all the families.
+* `exists_isRegularAt`: every system of bounded size can be enlarged to one with families of size
+  at most `regularityBound` that is regular at every `e` with `#e < D`, where the mean square
+  bound at `e` is a given function of the sizes of the families at the level of `e` and the
+  discrepancy bound is a given function of the sizes of all the families.
 
 ## References
 
@@ -224,33 +225,39 @@ lemma sum_card_atoms_le (𝓔 : Finset (Finset J)) {m : ℕ} (hm : ∀ f, #(ℬ 
   · intro e _
     exact_mod_cast (card_atoms_le _).trans (Nat.pow_le_pow_right two_pos (hm e))
 
+/-- The bound for the size of the families in the regularity lemma for `n` indices, regular at
+the sets of size less than `D`, starting from families of size at most `m`. -/
+noncomputable def regularityBound (n : ℕ) (τ κ : ℕ → ℝ) : ℕ → ℕ → ℕ
+  | 0, m => m
+  | D + 1, m => (range ((refineBound (2 ^ n * 2 ^ m) fun M ↦ κ (regularityBound n τ κ D M))^[
+      ⌈2 ^ n * 2 ^ m / τ m⌉₊] m + 1)).sup (regularityBound n τ κ D)
+
 /-- **The regularity lemma.** For functions `τ` and `κ` with positive values that do not increase,
 every supported system with families of size at most `m` can be enlarged to a supported system
-`ℬ` with families of size at most `β`, where `β` does not depend on `V`, with the same families
-at sets of size at least `D - 1`, and regular at every `e ∈ H` with `#e < D`: the mean square
-bound is `τ` of the largest size of a family at the level of `e`, and the discrepancy bound is
-`κ` of the largest size of a family. -/
+`ℬ` with families of size at most `regularityBound #J τ κ D m`, with the same families at sets
+of size at least `D - 1`, and regular at every `e ∈ H` with `#e < D`: the mean square bound is
+`τ` of the largest size of a family at the level of `e`, and the discrepancy bound is `κ` of the
+largest size of a family. -/
 theorem exists_isRegularAt (J : Type u) [Fintype J] [DecidableEq J] {τ κ : ℕ → ℝ}
-    (hτ : ∀ m, 0 < τ m) (hτ' : Antitone τ) (hκ : ∀ m, 0 < κ m) (hκ' : Antitone κ) (D m : ℕ) :
-    ∃ β : ℕ, ∀ (V : Type v) [Fintype V] [DecidableEq V] (H : Finset (Finset J))
-      (ℬ₀ : Finset J → Finset (Finset (J → V))), Supported ℬ₀ → (∀ f, #(ℬ₀ f) ≤ m) →
-      ∃ ℬ, ℬ₀ ≤ ℬ ∧ Supported ℬ ∧ (∀ f, #(ℬ f) ≤ β) ∧ (∀ f, D ≤ #f + 1 → ℬ f = ℬ₀ f) ∧
-        ∀ e ∈ H, #e < D → IsRegularAt ℬ e (τ (levelCard ℬ #e)) (κ (maxCard ℬ)) := by
-  induction D generalizing m with
-  | zero => exact ⟨m, fun V _ _ H ℬ₀ hℬ₀ hm ↦ ⟨ℬ₀, le_rfl, hℬ₀, hm, fun _ _ ↦ rfl, by simp⟩⟩
+    (hτ : ∀ m, 0 < τ m) (hτ' : Antitone τ) (hκ : ∀ m, 0 < κ m) (hκ' : Antitone κ) (D m : ℕ)
+    (V : Type v) [Fintype V] [DecidableEq V] (H : Finset (Finset J))
+    (ℬ₀ : Finset J → Finset (Finset (J → V))) (hℬ₀ : Supported ℬ₀) (hm : ∀ f, #(ℬ₀ f) ≤ m) :
+    ∃ ℬ, ℬ₀ ≤ ℬ ∧ Supported ℬ ∧ (∀ f, #(ℬ f) ≤ regularityBound (Fintype.card J) τ κ D m) ∧
+      (∀ f, D ≤ #f + 1 → ℬ f = ℬ₀ f) ∧
+      ∀ e ∈ H, #e < D → IsRegularAt ℬ e (τ (levelCard ℬ #e)) (κ (maxCard ℬ)) := by
+  induction D generalizing m ℬ₀ with
+  | zero => exact ⟨ℬ₀, le_rfl, hℬ₀, hm, fun _ _ ↦ rfl, by simp⟩
   | succ D ih =>
-    choose β hβ using ih
-    refine ⟨(range ((refineBound (2 ^ Fintype.card J * 2 ^ m) fun M ↦ κ (β M))^[
-      ⌈2 ^ Fintype.card J * 2 ^ m / τ m⌉₊] m + 1)).sup β, ?_⟩
-    intro V _ _ H ℬ₀ hℬ₀ hm
     obtain ⟨M, ℬc, ℬf, hM, hle, hcf, hℬc, hMc, hframe, hgap, hreg⟩ :=
       exists_coarse_fine (𝓔 := {e ∈ H | #e = D}) (T := fun e ↦ atoms (ℬ₀ e))
-        (sum_card_atoms_le _ hm) (hτ m) (fun M ↦ hκ (β M)) hℬ₀ hm
-    obtain ⟨ℬ, hle', hℬ, hcard, hframe', hreg'⟩ := hβ M V H ℬc hℬc hMc
+        (sum_card_atoms_le _ hm) (hτ m)
+        (fun M ↦ hκ (regularityBound (Fintype.card J) τ κ D M)) hℬ₀ hm
+    obtain ⟨ℬ, hle', hℬ, hcard, hframe', hreg'⟩ := ih M ℬc hℬc hMc
     have h₀ : ∀ f, D ≤ #f → ℬ f = ℬ₀ f := by
       intro f hf
       rw [hframe' f (by grind), hframe f (by grind)]
-    refine ⟨ℬ, hle.trans hle', hℬ, fun f ↦ (hcard f).trans (le_sup (f := β) (by grind)),
+    refine ⟨ℬ, hle.trans hle', hℬ, fun f ↦ (hcard f).trans
+      (le_sup (f := regularityBound (Fintype.card J) τ κ D) (by grind)),
       fun f hf ↦ h₀ f (by grind), ?_⟩
     intro e he hD
     obtain hD | rfl := Nat.lt_succ_iff_lt_or_eq.mp hD
