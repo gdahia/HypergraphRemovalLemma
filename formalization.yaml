@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The hypergraph removal lemma"
+  description: >-
+    Lean 4 formalization of the hypergraph removal lemma, following Tao's proof by a regularity
+    lemma and a counting lemma for families of sets of maps J → V. The partite form is proved
+    for an arbitrary family of subsets of J. The removal lemma for copies of a hypergraph in
+    Mathlib's hypergraphs and the removal lemma for copies of an arbitrary graph in a simple
+    graph are derived from it, through a statement about the class HypergraphLike of a Mathlib
+    pull request.
+  authors:
+    - name: "Gabriel Dahia"
+      github: "gdahia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Gabriel Dahia"
+      github: "gdahia"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C65", "05D99", "05C35"]
+
+sources:
+  - title: "A variant of the hypergraph removal lemma"
+    authors:
+      - "Terence Tao"
+    id: "https://doi.org/10.1016/j.jcta.2005.11.006"
+    type: "article"
+    location: "https://arxiv.org/abs/math/0503572"
+    relationship: "formalizes"
+    note: >-
+      Journal of Combinatorial Theory, Series A 113 (2006), no. 7, 1257–1280. The LaTeX source
+      of the arXiv version was read. Formalized: the hypergraph removal lemma of Section 1
+      without its statement on the complexity of the sets, with the energy increment, the
+      regularity lemma, the good atoms and the counting lemma of Sections 2 to 4. See
+      fidelity.divergences.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "uses"
+    note: >-
+      Mathlib has the triangle removal lemma, SimpleGraph.triangle_removal, by Yaël Dillies
+      and Bhavik Mehta, proved with Szemerédi's regularity lemma and the triangle counting
+      lemma. The proof here has the same three steps but shares no code with it.
+      SimpleGraph.DeleteFar.le_labelledCopyCount generalises
+      SimpleGraph.FarFromTriangleFree.le_card_cliqueFinset. The statements use Mathlib's
+      SimpleGraph.Copy, SimpleGraph.Free, SimpleGraph.labelledCopyCount, SimpleGraph.DeleteFar
+      and Hypergraph.
+  - id: "https://github.com/leanprover-community/mathlib4/pull/40204"
+    relationship: "adapts"
+    note: >-
+      The class HypergraphLike, by Jun Kwon, with Thomas Waring as second author of the file.
+      Mathlib/Combinatorics/HypergraphLike/Basic.lean is copied from commit 721c813 of the pull
+      request, with one paragraph added to its docstring. The pull request was not merged on
+      10 October 2026.
+  - id: "https://github.com/leanprover-community/mathlib4/pull/42162"
+    relationship: "adapts"
+    note: >-
+      Draft pull request by Jun Kwon with instances of an earlier form of the class. The
+      instances for SimpleGraph and Hypergraph are adapted from commit a0614c6 to the class of
+      pull request 40204.
+
+status:
+  scope: >-
+    The removal lemma in four forms: for sets of maps J → V depending on prescribed sets of
+    coordinates, for homomorphisms between families of sets, for homomorphisms and injective
+    homomorphisms between hypergraph-like structures, and its instances for Mathlib's
+    Hypergraph and SimpleGraph. The regularity lemma and the counting lemma are stated for
+    systems of finite families of sets. No bound for δ is given, the parts of the partite
+    form are all equal to one type V, and no application of the removal lemma is formalized.
+    The sorry counts refer to the library and Solution.lean; Challenge.lean has one
+    placeholder for each of its three statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Lean 4, Mathlib, shell, the LaTeX source of the arXiv version of the paper, the GitHub
+        CLI to read the Mathlib pull requests.
+      cost:
+        wall_time: "one session"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        One instruction to prove the hypergraph removal lemma in full generality, in a form
+        that gives the removal lemma for general graphs, with the proof modelled on Mathlib's
+        triangle removal lemma, and a second instruction to use the Mathlib pull requests that
+        unify graphs and hypergraphs.
+  spend_usd: "not tracked"
+  notes: >-
+    Claude Code, directed by Gabriel Dahia, chose Tao's proof, wrote every definition,
+    statement and proof of this repository, and wrote Challenge.lean, Solution.lean, the
+    README and this file. A second instance of the same model, started by the first, wrote
+    the modules MapCount, SetFamily, HypergraphLike.Removal, Hypergraph and SimpleGraph and
+    the two instances of HypergraphLike, on top of the statement of the partite removal
+    lemma. The file HypergraphLike/Basic.lean is copied from a Mathlib pull request. Every
+    proof is checked by Lean. The solution theorems use propext, Classical.choice and
+    Quot.sound only.
+
+fidelity:
+  divergences: >-
+    The paper has a finite set V_j for every j in J and sets depending on the coordinates in
+    e, for e in a d-uniform hypergraph H_d on J. Here all the V_j are one finite type V, and
+    H is any finite family of subsets of J. The paper also states that the sets E'_e lie in
+    algebras of bounded complexity generated by sets depending on fewer coordinates; this is
+    not formalized. Instead E'_e is a subset of E_e, which the paper notes can be arranged.
+    The hypothesis is that at most δ |V|^|J| maps lie in all the sets, and at most
+    ε |V|^|J| maps are removed from each set. The dependence of δ on ε and |J| is not
+    explicit.
+
+    An algebra of subsets is represented by a finite family of generating sets, and its
+    complexity by the number of sets of the family. The discrepancy of a set tests
+    intersections of sets u_k indexed by k in e, with u_k depending on the coordinates in e
+    without k. The energies are summed over the atoms of the families, not over all their
+    sets. The growth function F of the paper is replaced by two functions of the sizes of the
+    families: a bound for the mean square difference between the coarse and the fine
+    conditional expectations, and a bound for the discrepancy. The fine algebra is chosen
+    separately for every e.
+
+    The counting lemma is two-sided with relative error 2 θ |G| for a bundle G, under
+    explicit inequalities between the parameters, where the paper has 1 + o(1) and an
+    additive error.
+
+    The paper omits the deduction of the non-partite forms. Here a copy of a hypergraph is an
+    injective map of the vertices that sends edges onto edges, and the vertices are counted
+    in the vertex set of the host hypergraph. For simple graphs the copies are those of
+    SimpleGraph.Copy.
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: >-
+    No mathematical or formalization review of this repository. lake comparator, run on macOS
+    on 10 October 2026 with its sandbox disabled, accepts the solution with Lean's kernel,
+    nanoda and con-ron. scripts/verify-comparator.sh, which runs it in the sandbox and needs
+    Linux, has not been run.
+
+alignment:
+  namespace: "HypergraphRemovalLemma"
+  statements:
+    - source: "The hypergraph removal lemma of Section 1, partite form"
+      lean: "HypergraphRemovalLemma.partite_hypergraph_removal"
+      module: "Challenge"
+      status: "proved"
+      note: "With all parts equal to V, any family H, and without the complexity statement."
+    - source: "The hypergraph removal lemma for copies of a hypergraph"
+      lean: "HypergraphRemovalLemma.hypergraph_removal"
+      module: "Challenge"
+      status: "proved"
+      note: "For Mathlib's Hypergraph. Not stated in the paper."
+    - source: "The graph removal lemma"
+      lean: "HypergraphRemovalLemma.graph_removal"
+      module: "Challenge"
+      status: "proved"
+      note: "For SimpleGraph and labelled copies. Not stated in the paper."
+    - source: "The hypergraph removal lemma of Section 1, library form"
+      lean: "HypergraphRemovalLemma.partite_removal"
+      module: "HypergraphRemovalLemma.Partite"
+      status: "proved"
+    - source: "The full regularity lemma of Section 2"
+      lean: "HypergraphRemovalLemma.exists_isRegularAt"
+      module: "HypergraphRemovalLemma.Regularity"
+      status: "proved"
+      note: "With the two functions that replace the growth function."
+    - source: "The generalized counting lemma of Section 4"
+      lean: "HypergraphRemovalLemma.abs_expect_ind_copies_sub_prod_le"
+      module: "HypergraphRemovalLemma.Counting"
+      status: "proved"
+      note: "With explicit hypotheses on the parameters."
+
+acknowledgements: >-
+  Lean 4 and Mathlib; Jun Kwon and Thomas Waring for HypergraphLike; the Palomar registry
+  template.
