@@ -14,7 +14,6 @@ import HypergraphRemovalLemma.MapCount
 import HypergraphRemovalLemma.Partite
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Set.Card.Arithmetic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -25,10 +24,10 @@ Let `ℱ` be a family of subsets of a finite type `W` and `𝒢` a family of sub
 
 ## Main statements
 
-* `setFamily_removal`: if every member of `ℱ` has at most `k` elements and there are at most
-  `|V| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `ℱ` to `𝒢`, then there is
-  `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every homomorphism maps a member of `ℱ` onto a member
-  of `D`.
+* `exists_subset_ncard_le_forall_exists_image_mem_of_ncard_le`: if every member of `ℱ` has at
+  most `k` elements and there are at most `|V| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)`
+  homomorphisms from `ℱ` to `𝒢`, then there is `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every
+  homomorphism maps a member of `ℱ` onto a member of `D`.
 -/
 
 public section
@@ -96,8 +95,9 @@ each with at most `k` elements, and `𝒢` a family of subsets of `V`. If at mos
 `|V| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` maps `x : W → V` send every member of `ℱ` onto
 a member of `𝒢`, then there is `D ⊆ 𝒢` with `|D| ≤ ε |V| ^ k` such that every such map sends a
 member of `ℱ` onto a member of `D`. -/
-theorem setFamily_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) (V : Type v) [Fintype V]
-    (ℱ : Set (Set W)) (𝒢 : Set (Set V)) (k : ℕ) (hk : ∀ s ∈ ℱ, s.ncard ≤ k)
+lemma exists_subset_ncard_le_forall_exists_image_mem_of_ncard_le {W : Type u} [Fintype W] {ε : ℝ}
+    (hε : 0 < ε) {V : Type v} [Fintype V] (ℱ : Set (Set W)) (𝒢 : Set (Set V)) {k : ℕ}
+    (hk : ∀ s ∈ ℱ, s.ncard ≤ k)
     (hcount : {x : W → V | ∀ s ∈ ℱ, x '' s ∈ 𝒢}.ncard ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
       ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊)) :
     ∃ D ⊆ 𝒢, D.ncard ≤ ε * Fintype.card V ^ k ∧
@@ -109,8 +109,9 @@ theorem setFamily_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) (V 
       (hcount.trans_lt ?_)) x)
     rw [hV, Nat.cast_zero, div_lt_one (by exact_mod_cast ack_pos _ _)]
     exact (pow_le_one₀ le_rfl zero_le_one).trans_lt (by exact_mod_cast one_lt_ack_succ_left _ _)
-  · obtain ⟨S', hS', hx⟩ := partite_removal W (ε := ε / 2 ^ Fintype.card W) (by positivity) V
-      (members ℱ) (homsAt 𝒢) (fun s _ ↦ dependsOn_homsAt s)
+  · obtain ⟨S', hS', hx⟩ := exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le
+      (ε := ε / 2 ^ Fintype.card W) (by positivity) (members ℱ) (homsAt 𝒢)
+      (fun s _ ↦ dependsOn_homsAt s)
       ((Nat.cast_le.mpr (Set.ncard_le_ncard setOf_forall_members_subset)).trans
         (hcount.trans (div_le_div_of_nonneg_left (by positivity)
           (by exact_mod_cast ack_pos _ _)

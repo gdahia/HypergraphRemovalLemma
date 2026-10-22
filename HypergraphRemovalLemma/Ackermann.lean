@@ -8,8 +8,11 @@ module
 public import Mathlib.Computability.Ackermann
 
 import Mathlib.Order.Iterate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Bounds by the Ackermann function
@@ -20,8 +23,16 @@ fixed number of applications of `ack M` above its arguments: `AckBounded M s c x
 of `t`, by `iterate_le_ack`. A bounded number of applications of `ack 5` is absorbed by one more
 level of the Ackermann function, by `AckBounded.ack_le_ack_succ` and `AckBounded.le_ack_succ`.
 
-The definition of `AckBounded` and its lemmas are taken from the file `Ackermann.lean` of the
-project DensityHalesJewett, by the same author.
+## Main definitions
+
+* `AckBounded M s c x`: `x` is at most `c` applications of `ack M` above `s`.
+
+## Main statements
+
+* `iterate_le_ack`: the iterates of a function that is `c` applications of `ack M` above its
+  argument are below `ack (M + 1)`.
+* `AckBounded.ack_le_ack_succ`, `AckBounded.le_ack_succ`: a bounded number of applications of
+  `ack 5` is absorbed by one more level of the Ackermann function.
 -/
 
 @[expose] public section

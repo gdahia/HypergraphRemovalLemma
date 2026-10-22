@@ -210,8 +210,8 @@ atoms of the coarse system have small discrepancy with respect to the finer one.
 lemma isRegularAt_of_totalEnergy_sub_le (h : ℬ ≤ ℬ') (he : e ∈ 𝓔) (hT : T e = atoms (ℬ e))
     (hgap : totalEnergy 𝓔 T ℬ' - totalEnergy 𝓔 T ℬ ≤ τ)
     (hreg : ∀ A ∈ T e, DiscrepancyLE e A (lower ℬ' e) κ) : IsRegularAt ℬ e τ κ := by
-  refine ⟨lower ℬ' e, lower_mono h e, le_trans (le_of_eq ?_) <|
-    (sum_energy_sub_le_totalEnergy_sub T h he).trans hgap, hT ▸ hreg⟩
+  refine ⟨lower ℬ' e, lower_mono h e, ?_, hT ▸ hreg⟩
+  refine le_trans (le_of_eq ?_) ((sum_energy_sub_le_totalEnergy_sub T h he).trans hgap)
   rw [hT]
   congr with A
   rw [energy_eq_add _ (lower_mono h e), add_sub_cancel_left]
@@ -238,9 +238,8 @@ every supported system with families of size at most `m` can be enlarged to a su
 of size at least `D - 1`, and regular at every `e ∈ H` with `#e < D`: the mean square bound is
 `τ` of the largest size of a family at the level of `e`, and the discrepancy bound is `κ` of the
 largest size of a family. -/
-theorem exists_isRegularAt (J : Type u) [Fintype J] [DecidableEq J] {τ κ : ℕ → ℝ}
-    (hτ : ∀ m, 0 < τ m) (hτ' : Antitone τ) (hκ : ∀ m, 0 < κ m) (hκ' : Antitone κ) (D m : ℕ)
-    (V : Type v) [Fintype V] [DecidableEq V] (H : Finset (Finset J))
+lemma exists_isRegularAt {τ κ : ℕ → ℝ} (hτ : ∀ m, 0 < τ m) (hτ' : Antitone τ)
+    (hκ : ∀ m, 0 < κ m) (hκ' : Antitone κ) (D : ℕ) {m : ℕ} (H : Finset (Finset J))
     (ℬ₀ : Finset J → Finset (Finset (J → V))) (hℬ₀ : Supported ℬ₀) (hm : ∀ f, #(ℬ₀ f) ≤ m) :
     ∃ ℬ, ℬ₀ ≤ ℬ ∧ Supported ℬ ∧ (∀ f, #(ℬ f) ≤ regularityBound (Fintype.card J) τ κ D m) ∧
       (∀ f, D ≤ #f + 1 → ℬ f = ℬ₀ f) ∧
@@ -252,7 +251,7 @@ theorem exists_isRegularAt (J : Type u) [Fintype J] [DecidableEq J] {τ κ : ℕ
       exists_coarse_fine (𝓔 := {e ∈ H | #e = D}) (T := fun e ↦ atoms (ℬ₀ e))
         (sum_card_atoms_le _ hm) (hτ m)
         (fun M ↦ hκ (regularityBound (Fintype.card J) τ κ D M)) hℬ₀ hm
-    obtain ⟨ℬ, hle', hℬ, hcard, hframe', hreg'⟩ := ih M ℬc hℬc hMc
+    obtain ⟨ℬ, hle', hℬ, hcard, hframe', hreg'⟩ := ih ℬc hℬc hMc
     have h₀ : ∀ f, D ≤ #f → ℬ f = ℬ₀ f := by
       intro f hf
       rw [hframe' f (by grind), hframe f (by grind)]

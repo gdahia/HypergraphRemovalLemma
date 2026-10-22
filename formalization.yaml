@@ -6,78 +6,96 @@ project:
   description: >-
     Lean 4 formalization of the hypergraph removal lemma, following Tao's proof by a regularity
     lemma and a counting lemma for families of sets of maps J → V. The partite form is proved
-    for an arbitrary family of subsets of J. The removal lemma for copies of a hypergraph in
-    Mathlib's hypergraphs and the removal lemma for copies of an arbitrary graph in a simple
-    graph are derived from it, through a statement about the class HypergraphLike of a Mathlib
-    pull request.
+    for an arbitrary family of subsets of J, with a density bound given by the Ackermann
+    function. The removal lemma for copies of a hypergraph in Mathlib's hypergraphs, the
+    removal lemma for copies of a graph in a simple graph, Szemerédi's theorem and the
+    multidimensional Szemerédi theorem are derived from it.
   authors:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
 
 classification:
-  arxiv: ["math.CO"]
-  msc2020: ["05C65", "05D99", "05C35"]
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05C65", "05C35", "05D99", "11B25", "11B30"]
 
 sources:
   - title: "A variant of the hypergraph removal lemma"
     authors:
       - "Terence Tao"
     id: "https://doi.org/10.1016/j.jcta.2005.11.006"
-    type: "article"
+    type: "paper"
     location: "https://arxiv.org/abs/math/0503572"
     relationship: "formalizes"
     note: >-
-      Journal of Combinatorial Theory, Series A 113 (2006), no. 7, 1257–1280. The LaTeX source
-      of the arXiv version was read. Formalized: the hypergraph removal lemma of Section 1
-      without its statement on the complexity of the sets, with the energy increment, the
-      regularity lemma, the good atoms and the counting lemma of Sections 2 to 4. See
-      fidelity.divergences.
+      Journal of Combinatorial Theory, Series A 113 (2006), no. 7, 1257–1280. Theorem 1.13
+      without the bound on the complexity of the sets, Lemma 2.4, Lemma 2.9, Lemma 3.3 and
+      Lemma 4.3. See fidelity.divergences.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "A note on a question of Erdős and Graham"
+    authors:
+      - "József Solymosi"
+    id: "https://doi.org/10.1017/S0963548303005959"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Combinatorics, Probability and Computing 13 (2004), 263–267. The deduction of the
+      multidimensional Szemerédi theorem from the hypergraph removal lemma, through corners in
+      several dimensions, which Tao's paper cites.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "An ergodic Szemerédi theorem for commuting transformations"
+    authors:
+      - "Hillel Furstenberg"
+      - "Yitzhak Katznelson"
+    id: "https://doi.org/10.1007/BF02790016"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Journal d'Analyse Mathématique 34 (1978), 275–291. The multidimensional Szemerédi
+      theorem, proved by ergodic theory and without bounds.
     license: "unknown"
     author_endorsement: "not-contacted"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
-    relationship: "uses"
+    relationship: "builds-on"
     note: >-
-      Mathlib has the triangle removal lemma, SimpleGraph.triangle_removal, by Yaël Dillies
-      and Bhavik Mehta, proved with Szemerédi's regularity lemma and the triangle counting
-      lemma. The proof here has the same three steps but shares no code with it.
-      SimpleGraph.DeleteFar.le_labelledCopyCount generalises
-      SimpleGraph.FarFromTriangleFree.le_card_cliqueFinset. The statements use Mathlib's
-      SimpleGraph.Copy, SimpleGraph.Free, SimpleGraph.labelledCopyCount, SimpleGraph.DeleteFar
-      and Hypergraph.
+      The statements use Mathlib's Hypergraph, SimpleGraph.labelledCopyCount,
+      SimpleGraph.Free, Function.DependsOn and the Ackermann function ack. The deduction of
+      Szemerédi's theorems follows Mathlib's proofs of corners_theorem, corners_theorem_nat,
+      roth_3ap_theorem and roth_3ap_theorem_nat from the triangle removal lemma.
+      SimpleGraph.DeleteFar.le_labelledCopyCount generalizes
+      SimpleGraph.FarFromTriangleFree.le_card_cliqueFinset.
   - id: "https://github.com/leanprover-community/mathlib4/pull/40204"
     relationship: "adapts"
     note: >-
-      The class HypergraphLike, by Jun Kwon, with Thomas Waring as second author of the file.
-      Mathlib/Combinatorics/HypergraphLike/Basic.lean is copied from commit 721c813 of the pull
-      request, with one paragraph added to its docstring. The pull request was not merged on
-      10 October 2026.
+      The class HypergraphLike, by Jun Kwon and Thomas Waring, through which the removal
+      lemmas for hypergraphs and simple graphs are derived. The file
+      Mathlib/Combinatorics/HypergraphLike/Basic.lean is taken from commit 721c813 of the pull
+      request.
   - id: "https://github.com/leanprover-community/mathlib4/pull/42162"
     relationship: "adapts"
     note: >-
-      Draft pull request by Jun Kwon with instances of an earlier form of the class. The
-      instances for SimpleGraph and Hypergraph are adapted from commit a0614c6 to the class of
-      pull request 40204.
+      Draft pull request by Jun Kwon. The instances of HypergraphLike for SimpleGraph and
+      Hypergraph are adapted from commit a0614c6.
 
 status:
   scope: >-
-    The removal lemma in four forms: for sets of maps J → V depending on prescribed sets of
-    coordinates, for homomorphisms between families of sets, for homomorphisms and injective
-    homomorphisms between hypergraph-like structures, and its instances for Mathlib's
-    Hypergraph and SimpleGraph. The regularity lemma and the counting lemma are stated for
-    systems of finite families of sets, the regularity lemma with an explicit bound. The
-    density below which the removal is possible is the reciprocal of a value of Mathlib's
-    Ackermann function: ack (2 |J| + 10) (|J| + ⌈1/ε⌉) for the partite form and
-    ack (2 |W| + 12) (|W| + ⌈1/ε⌉) for copies of hypergraphs and graphs. The levels are not
-    optimized. The parts of the partite form are all equal to one type V, and no application
-    of the removal lemma is formalized.
-    The sorry counts refer to the library and Solution.lean; Challenge.lean has one
-    placeholder for each of its three statements.
+    The partite hypergraph removal lemma for sets of maps J → V depending on prescribed sets of
+    coordinates, its forms for homomorphisms between families of sets and between
+    hypergraph-like structures, and its instances for Mathlib's Hypergraph and SimpleGraph. The
+    density below which the removal is possible is the reciprocal of
+    ack (2 |J| + 10) (|J| + ⌈1/ε⌉) for the partite form and of
+    ack (2 |W| + 12) (|W| + ⌈1/ε⌉) for copies of hypergraphs and graphs. The applications are
+    the corners theorem in several dimensions, Szemerédi's theorem and the multidimensional
+    Szemerédi theorem, in finite abelian groups and, for the last two, in {0, …, n - 1}. The
+    size above which they hold is ack (4 k + 19) (k + ⌈1/δ⌉) for progressions of length k in
+    ℕ and ack (2 r + 4 |S| + 16) (r + |S| + m + ⌈1/δ⌉) for a pattern S in ℕ^r with coordinates
+    at most m. The sorry counts refer to the library and Solution.lean; Challenge.lean has one
+    placeholder for each of its seven statements.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -91,107 +109,111 @@ automation:
         Lean 4, Mathlib, shell, the LaTeX source of the arXiv version of the paper, the GitHub
         CLI to read the Mathlib pull requests.
       cost:
-        wall_time: "one session"
+        wall_time: "five sessions"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction to prove the hypergraph removal lemma in full generality, in a form
-        that gives the removal lemma for general graphs, with the proof modelled on Mathlib's
-        triangle removal lemma, and a second instruction to use the Mathlib pull requests that
-        unify graphs and hypergraphs. In a later session, one instruction to prove bounds for
-        the removal lemma in terms of the Ackermann function, in the format of the bounds of
-        the author's DensityHalesJewett repository.
+        A first instruction to prove the hypergraph removal lemma in a form that gives the
+        removal lemma for general graphs, with the proof modelled on Mathlib's triangle
+        removal lemma, and a second instruction to use the Mathlib pull requests that unify
+        graphs and hypergraphs. Later instructions to prove bounds in terms of the Ackermann
+        function, to prove Szemerédi's theorem and the multidimensional Szemerédi theorem
+        following Mathlib's proofs of Roth's theorem and of the corners theorem, and to
+        restyle the code and the submission files.
   spend_usd: "not tracked"
   notes: >-
-    Claude Code, directed by Gabriel Dahia, chose Tao's proof, wrote every definition,
-    statement and proof of this repository, and wrote Challenge.lean, Solution.lean, the
-    README and this file. A second instance of the same model, started by the first, wrote
-    the modules MapCount, SetFamily, HypergraphLike.Removal, Hypergraph and SimpleGraph and
-    the two instances of HypergraphLike, on top of the statement of the partite removal
-    lemma. In a later session Claude Code made the bounds explicit: it wrote Parameters,
-    Bounds and the explicit bound of the regularity lemma, adapted Ackermann.lean from the
-    file of the same name in the DensityHalesJewett repository, and restated the removal
-    lemmas and Challenge.lean with the Ackermann function. The file
-    HypergraphLike/Basic.lean is copied from a Mathlib pull request. Every
-    proof is checked by Lean. The solution theorems use propext, Classical.choice and
-    Quot.sound only.
+    Claude Code, directed by Gabriel Dahia, chose Tao's proof and wrote the definitions,
+    statements and proofs of this repository, Challenge.lean, Solution.lean, the README and
+    this file, except the file HypergraphLike/Basic.lean, which is taken from a Mathlib pull
+    request. A second instance of the same model, started by the first, wrote the first
+    versions of the modules MapCount, SetFamily, HypergraphLike.Removal, Hypergraph and
+    SimpleGraph and of the two instances of HypergraphLike. Ackermann.lean is adapted from the
+    author's DensityHalesJewett repository. The solution theorems use only propext,
+    Classical.choice and Quot.sound.
 
 fidelity:
   divergences: >-
-    The paper has a finite set V_j for every j in J and sets depending on the coordinates in
-    e, for e in a d-uniform hypergraph H_d on J. Here all the V_j are one finite type V, and
-    H is any finite family of subsets of J. The paper also states that the sets E'_e lie in
-    algebras of bounded complexity generated by sets depending on fewer coordinates; this is
-    not formalized. Instead E'_e is a subset of E_e, which the paper notes can be arranged.
-    The hypothesis is that at most |V|^|J| / ack (2 |J| + 10) (|J| + ⌈1/ε⌉) maps lie in all
-    the sets, and at most ε |V|^|J| maps are removed from each set. The paper does not
-    state a bound. The densities in the proof are 1/E for E = ⌈1/ε⌉ instead of ε, and the
-    bound by the Ackermann function follows the regularity lemma step by step.
+    Theorem 1.13 of the paper has a finite set V_j for every j in J and sets E_e depending on
+    the coordinates in e, for e in a d-uniform hypergraph H_d on J. Here all the V_j are one
+    finite type V, and H is any finite family of subsets of J. The paper also states that the
+    sets E'_e lie in algebras of bounded complexity generated by sets depending on fewer
+    coordinates; this is not formalized. Instead E'_e is a subset of E_e, which the paper
+    notes can be arranged. The hypothesis is that at most
+    |V|^|J| / ack (2 |J| + 10) (|J| + ⌈1/ε⌉) maps lie in all the sets, where the paper states
+    the density condition with an unspecified δ depending on ε and |J|.
 
-    An algebra of subsets is represented by a finite family of generating sets, and its
-    complexity by the number of sets of the family. The discrepancy of a set tests
-    intersections of sets u_k indexed by k in e, with u_k depending on the coordinates in e
-    without k. The energies are summed over the atoms of the families, not over all their
-    sets. The growth function F of the paper is replaced by two functions of the sizes of the
-    families: a bound for the mean square difference between the coarse and the fine
-    conditional expectations, and a bound for the discrepancy. The fine algebra is chosen
-    separately for every e.
+    The paper does not carry out the deduction of the non-partite forms. Here a copy of a
+    hypergraph is an injective map of the vertices that sends edges onto edges, and the
+    vertices are counted in the vertex set of the host hypergraph. For simple graphs the
+    copies are counted by SimpleGraph.labelledCopyCount.
 
-    The counting lemma is two-sided with relative error 2 θ |G| for a bundle G, under
-    explicit inequalities between the parameters, where the paper has 1 + o(1) and an
-    additive error.
-
-    The paper omits the deduction of the non-partite forms. Here a copy of a hypergraph is an
-    injective map of the vertices that sends edges onto edges, and the vertices are counted
-    in the vertex set of the host hypergraph. For simple graphs the copies are those of
-    SimpleGraph.Copy.
+    The paper states that the removal lemma implies Szemerédi's theorem and its
+    multidimensional form without stating them. Here they are stated with explicit bounds,
+    in finite abelian groups and in {0, …, n - 1}. In finite abelian groups the common
+    difference is d ≠ 0. In ℕ the pattern S of the multidimensional theorem has coordinates at
+    most m and the common difference is positive.
 
 review:
   status: "unchecked"
   reviewers: []
-  notes: >-
-    No mathematical or formalization review of this repository. lake comparator, run on macOS
-    on 15 October 2026 with its sandbox disabled, accepts the solution with the bounds by the
-    Ackermann function with Lean's kernel, nanoda and con-ron. scripts/verify-comparator.sh, which runs it in the sandbox and needs
-    Linux, has not been run.
+  notes: "Unreviewed"
 
 alignment:
   namespace: "HypergraphRemovalLemma"
   statements:
-    - source: "The hypergraph removal lemma of Section 1, partite form"
-      lean: "HypergraphRemovalLemma.partite_hypergraph_removal"
+    - source: "Theorem 1.13"
+      lean: "HypergraphRemovalLemma.exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le'"
       module: "Challenge"
       status: "proved"
       note: >-
         With all parts equal to V, any family H, and without the complexity statement. The
         density is 1 / ack (2 |J| + 10) (|J| + ⌈1/ε⌉).
-    - source: "The hypergraph removal lemma for copies of a hypergraph"
-      lean: "HypergraphRemovalLemma.hypergraph_removal"
+    - source: "Not in the paper: the removal lemma for copies of a hypergraph"
+      lean: "Hypergraph.exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le'"
       module: "Challenge"
       status: "proved"
-      note: "For Mathlib's Hypergraph. Not stated in the paper."
-    - source: "The graph removal lemma"
-      lean: "HypergraphRemovalLemma.graph_removal"
+      note: "For Mathlib's Hypergraph."
+    - source: "Not in the paper: the graph removal lemma"
+      lean: "SimpleGraph.exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le'"
       module: "Challenge"
       status: "proved"
-      note: "For SimpleGraph and labelled copies. Not stated in the paper."
-    - source: "The hypergraph removal lemma of Section 1, library form"
-      lean: "HypergraphRemovalLemma.partite_removal"
-      module: "HypergraphRemovalLemma.Partite"
+      note: "For SimpleGraph and labelled copies."
+    - source: "Szemerédi's theorem, mentioned in Section 1, in finite abelian groups"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card'"
+      module: "Challenge"
       status: "proved"
-    - source: "The full regularity lemma of Section 2"
+      note: "With |G| ≥ ack (2 k + 15) (k + 2 + ⌈1/δ⌉) and common difference d ≠ 0."
+    - source: "Szemerédi's theorem, mentioned in Section 1"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_mul_mem_of_ack_le'"
+      module: "Challenge"
+      status: "proved"
+      note: "In {0, …, n - 1} for n ≥ ack (4 k + 19) (k + ⌈1/δ⌉)."
+    - source: "The multidimensional Szemerédi theorem, mentioned in Section 1, in finite abelian groups"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_smul_mem_of_ack_le_card'"
+      module: "Challenge"
+      status: "proved"
+      note: "For a finite pattern S of points of ℤ^κ, with d ≠ 0 in G."
+    - source: "The multidimensional Szemerédi theorem, mentioned in Section 1"
+      lean: "HypergraphRemovalLemma.exists_pos_forall_add_smul_mem_of_ack_le'"
+      module: "Challenge"
+      status: "proved"
+      note: "For a finite pattern S of points of ℕ^κ, in {0, …, n - 1}^κ, with d > 0."
+    - source: "Not in the paper: the corners theorem in several dimensions"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_mem_forall_add_single_mem_of_ack_le_card"
+      module: "HypergraphRemovalLemma.Corners"
+      status: "proved"
+      note: "In finite abelian groups."
+    - source: "Lemma 2.9"
       lean: "HypergraphRemovalLemma.exists_isRegularAt"
       module: "HypergraphRemovalLemma.Regularity"
       status: "proved"
       note: >-
-        With the two functions that replace the growth function, and the explicit bound
-        regularityBound for the size of the families.
-    - source: "The generalized counting lemma of Section 4"
+        With two functions of the sizes of the families in place of the growth function, and
+        the explicit bound regularityBound for the size of the families.
+    - source: "Lemma 4.3"
       lean: "HypergraphRemovalLemma.abs_expect_ind_copies_sub_prod_le"
       module: "HypergraphRemovalLemma.Counting"
       status: "proved"
-      note: "With explicit hypotheses on the parameters."
+      note: "Two-sided, with relative error 2 θ |G| under explicit hypotheses on the parameters."
 
-acknowledgements: >-
-  Lean 4 and Mathlib; Jun Kwon and Thomas Waring for HypergraphLike; the Palomar registry
-  template.
+acknowledgements: "Lean 4 and Mathlib; Jun Kwon and Thomas Waring for HypergraphLike; the Palomar registry template."

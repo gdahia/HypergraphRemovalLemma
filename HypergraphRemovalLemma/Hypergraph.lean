@@ -18,11 +18,14 @@ the vertices of `G` such that `φ '' e` is an edge of `G` for every edge `e` of 
 
 ## Main statements
 
-* `Hypergraph.hom_removal`: every hypergraph `G` with finitely many vertices and at most
+* `exists_edgeSet_subset_ncard_sdiff_le_forall_exists_image_notMem_of_ncard_le`:
+  every hypergraph `G` with finitely many vertices and at most
   `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` has a
   subhypergraph `G'` on the same vertices, without homomorphisms from `F`, that misses at most
   `ε |V(G)| ^ k` edges of `G`.
-* `Hypergraph.copy_removal`: the same for injective homomorphisms, with `ack (2 * |W| + 12)`.
+* `exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le`:
+  the hypergraph removal lemma, the same for injective homomorphisms, with
+  `ack (2 * |W| + 12)`.
 -/
 
 public section
@@ -79,8 +82,9 @@ have at most `k` vertices and `G` a hypergraph with finitely many vertices. If t
 `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` to `G`, then there
 is a hypergraph `G'` on the vertices of `G`, with `E(G') ⊆ E(G)` and
 `|E(G) \ E(G')| ≤ ε |V(G)| ^ k`, without homomorphisms from `F`. -/
-theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
-    (F : Hypergraph W) (G : Hypergraph V) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
+lemma exists_edgeSet_subset_ncard_sdiff_le_forall_exists_image_notMem_of_ncard_le [Fintype W]
+    {ε : ℝ} (hε : 0 < ε) (F : Hypergraph W) (G : Hypergraph V) {k : ℕ} (hG : V(G).Finite)
+    (hk : ∀ e ∈ E(F), e.ncard ≤ k)
     (hcount : {φ : W → V | (∀ w, φ w ∈ V(G)) ∧ ∀ e ∈ E(F), φ '' e ∈ E(G)}.ncard ≤
       (V(G).ncard : ℝ) ^ Fintype.card W /
         ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊)) :
@@ -89,7 +93,8 @@ theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type
       ∀ φ : W → V, (∀ w, φ w ∈ V(G')) → ∃ e ∈ E(F), φ '' e ∉ E(G') := by
   simp only [← isHom_iff] at hcount
   obtain ⟨D, hD, hDcard, hDhom⟩ :=
-    HypergraphLike.hom_removal W hε F G k hG (ncard_incVerts_le hk) hcount
+    HypergraphLike.exists_subset_ncard_le_forall_isHom_exists_image_mem_of_ncard_le hε F G hG
+      (ncard_incVerts_le hk) hcount
   refine ⟨deleteEdges G D, rfl, Set.sdiff_subset,
     (Nat.cast_le.mpr (ncard_edgeSet_diff_deleteEdges_le hG hD)).trans hDcard, ?_⟩
   intro φ hφ
@@ -103,8 +108,9 @@ vertices and `G` a hypergraph with finitely many vertices. If there are at most
 `|V(G)| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` injective homomorphisms from `F` to `G`,
 then there is a hypergraph `G'` on the vertices of `G`, with `E(G') ⊆ E(G)` and
 `|E(G) \ E(G')| ≤ ε |V(G)| ^ k`, without injective homomorphisms from `F`. -/
-theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
-    (F : Hypergraph W) (G : Hypergraph V) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
+theorem exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le
+    [Fintype W] {ε : ℝ} (hε : 0 < ε) (F : Hypergraph W) (G : Hypergraph V) {k : ℕ}
+    (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
     (hcount : {φ : W → V | ((∀ w, φ w ∈ V(G)) ∧ ∀ e ∈ E(F), φ '' e ∈ E(G)) ∧ Injective φ}.ncard ≤
       (V(G).ncard : ℝ) ^ Fintype.card W /
         ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
@@ -113,7 +119,8 @@ theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Typ
       ∀ φ : W → V, (∀ w, φ w ∈ V(G')) → Injective φ → ∃ e ∈ E(F), φ '' e ∉ E(G') := by
   simp only [← isHom_iff] at hcount
   obtain ⟨D, hD, hDcard, hDhom⟩ :=
-    HypergraphLike.copy_removal W hε F G k hG (ncard_incVerts_le hk) hcount
+    HypergraphLike.exists_subset_ncard_le_forall_isHom_injective_exists_image_mem_of_ncard_le hε F
+      G hG (ncard_incVerts_le hk) hcount
   refine ⟨deleteEdges G D, rfl, Set.sdiff_subset,
     (Nat.cast_le.mpr (ncard_edgeSet_diff_deleteEdges_le hG hD)).trans hDcard, ?_⟩
   intro φ hφ hinj

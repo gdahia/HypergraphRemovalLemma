@@ -12,7 +12,6 @@ public import Mathlib.Data.Set.Card
 import HypergraphRemovalLemma.Bounds
 import HypergraphRemovalLemma.Good
 import Mathlib.Algebra.Order.BigOperators.Expect
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -23,10 +22,11 @@ only on `e ⊆ J` if membership in it is determined by the restriction of the ma
 
 ## Main statements
 
-* `partite_removal`: let `E e` depend only on `e` for every `e` in a family `H` of subsets of `J`.
-  If at most `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in every `E e`, then one
-  can remove at most `ε |V| ^ |J|` maps from each `E e`, keeping the dependence on `e`, so that no
-  map lies in all the remaining sets.
+* `exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le`: the partite
+  hypergraph removal lemma. Let `E e` depend only on `e` for every `e` in a family `H` of subsets
+  of `J`. If at most `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in every `E e`,
+  then one can remove at most `ε |V| ^ |J|` maps from each `E e`, keeping the dependence on `e`,
+  so that no map lies in all the remaining sets.
 
 ## Proof
 
@@ -176,17 +176,17 @@ private lemma copies_atom_subset (hℬ : ∀ e ∈ H, E e ∈ ℬ e)
 /-- The removal lemma for finite sets of maps, with densities: if the density of the maps that
 lie in every `E e` is less than `sparseBound #J N (familyBound #J N) ^ 2 ^ #J / 2`, one can remove
 at most `1 / N` of the maps from each `E e` so that no map lies in all the remaining sets. -/
-private lemma exists_removal_of_expect_lt (J : Type u) [Fintype J] [DecidableEq J] (hN : 0 < N)
-    (V : Type v) [Fintype V] [DecidableEq V] [Nonempty V] (H : Finset (Finset J))
-    (E : Finset J → Finset (J → V)) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
+private lemma exists_subset_expect_ind_sdiff_le_forall_exists_notMem_of_expect_lt [Nonempty V]
+    (hN : 0 < N) (H : Finset (Finset J)) (E : Finset J → Finset (J → V))
+    (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
     (hlt : 𝔼 x, ind {x | ∀ e ∈ H, x ∈ E e} x <
       sparseBound (Fintype.card J) N (familyBound (Fintype.card J) N) ^ 2 ^ Fintype.card J / 2) :
     ∃ E' : Finset J → Finset (J → V),
       (∀ e ∈ H, E' e ⊆ E e ∧ DependsOn (· ∈ E' e) e ∧ 𝔼 x, ind (E e \ E' e) x ≤ 1 / N) ∧
       ∀ x, ∃ e ∈ H, x ∉ E' e := by
-  obtain ⟨ℬ, hle, hℬ, hcard, -, hreg⟩ := exists_isRegularAt J (gapBound_pos hN)
-    (gapBound_antitone hN) (discBound_pos hN) (discBound_antitone hN) (Fintype.card J + 1) 1 V
-    univ (fun e ↦ if e ∈ H then {E e} else ∅) (fun f s hs ↦ by grind) (fun f ↦ by grind)
+  obtain ⟨ℬ, hle, hℬ, hcard, -, hreg⟩ := exists_isRegularAt (gapBound_pos hN)
+    (gapBound_antitone hN) (discBound_pos hN) (discBound_antitone hN) (Fintype.card J + 1)
+    (m := 1) univ (fun e ↦ if e ∈ H then {E e} else ∅) (fun f s hs ↦ by grind) (fun f ↦ by grind)
   choose 𝒮' h𝒮 hgap hdisc using fun e ↦ hreg e (mem_univ e) (Nat.lt_succ_of_le (card_le_univ e))
   refine ⟨fun e ↦ E e \ removed ℬ 𝒮' N e, ?_, ?_⟩
   · intro e he
@@ -219,8 +219,8 @@ variable {J : Type u} {V : Type v} [Fintype J] [Fintype V] {ε a δ : ℝ} {H : 
   {E : Finset J → Set (J → V)}
 
 /-- If there are no vertices and `a > 1`, some `E e` is empty and nothing has to be removed. -/
-private lemma removal_of_isEmpty [IsEmpty V] (hε : 0 ≤ ε) (ha : 1 < a)
-    (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
+private lemma exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_isEmpty
+    [IsEmpty V] (hε : 0 ≤ ε) (ha : 1 < a) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
     (h : {x | ∀ e ∈ H, x ∈ E e}.ncard ≤ Fintype.card V ^ Fintype.card J / a) :
     ∃ E' : Finset J → Set (J → V),
       (∀ e ∈ H, E' e ⊆ E e ∧ DependsOn (· ∈ E' e) e ∧
@@ -269,8 +269,9 @@ end Main
 most `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in `E e` for every `e ∈ H`, then
 there are `E' e ⊆ E e`, depending only on `e` and with `|E e \ E' e| ≤ ε |V| ^ |J|`, such that no
 map lies in `E' e` for every `e ∈ H`. -/
-theorem partite_removal (J : Type u) [Fintype J] {ε : ℝ} (hε : 0 < ε) (V : Type v) [Fintype V]
-    (H : Finset (Finset J)) (E : Finset J → Set (J → V)) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
+theorem exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le {J : Type u}
+    [Fintype J] {ε : ℝ} (hε : 0 < ε) {V : Type v} [Fintype V] (H : Finset (Finset J))
+    (E : Finset J → Set (J → V)) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
     (hcount : {x | ∀ e ∈ H, x ∈ E e}.ncard ≤ (Fintype.card V : ℝ) ^ Fintype.card J /
       ack (2 * Fintype.card J + 10) (Fintype.card J + ⌈1 / ε⌉₊)) :
     ∃ E' : Finset J → Set (J → V),
@@ -280,16 +281,19 @@ theorem partite_removal (J : Type u) [Fintype J] {ε : ℝ} (hε : 0 < ε) (V : 
   classical
   have hN : 0 < ⌈1 / ε⌉₊ := Nat.ceil_pos.mpr (by positivity)
   obtain hV | hV := isEmpty_or_nonempty V
-  · exact removal_of_isEmpty hε.le (by exact_mod_cast one_lt_ack_succ_left _ _) hE hcount
-  obtain ⟨E', hE', hfree⟩ := exists_removal_of_expect_lt J hN V H (fun e ↦ {x | x ∈ E e})
-    (fun e he x y hxy ↦ by simpa using hE e he hxy)
+  · exact exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_isEmpty hε.le
+      (by exact_mod_cast one_lt_ack_succ_left _ _) hE hcount
+  obtain ⟨E', hE', hfree⟩ := exists_subset_expect_ind_sdiff_le_forall_exists_notMem_of_expect_lt hN
+    H (fun e ↦ {x | x ∈ E e}) (fun e he x y hxy ↦ by simpa using hE e he hxy)
     (expect_ind_lt_of_ncard_coe_le (one_div_ack_lt hN) (by simpa using hcount))
   refine ⟨fun e ↦ E' e, ?_, hfree⟩
   intro e he
   obtain ⟨hsub, hdep, hcard⟩ := hE' e he
-  refine ⟨fun x hx ↦ by simpa using hsub hx, hdep, ?_⟩
-  apply le_trans _ (mul_le_mul_of_nonneg_right ((one_div_le (by positivity) hε).mpr
-    (Nat.le_ceil _)) (by positivity))
-  simpa using ncard_coe_le_of_expect_ind_le hcard
+  refine ⟨?_, hdep, ?_⟩
+  · intro x hx
+    simpa using hsub hx
+  · apply le_trans _ (mul_le_mul_of_nonneg_right ((one_div_le (by positivity) hε).mpr
+      (Nat.le_ceil _)) (by positivity))
+    simpa using ncard_coe_le_of_expect_ind_le hcard
 
 end HypergraphRemovalLemma

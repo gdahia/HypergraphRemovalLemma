@@ -109,18 +109,17 @@ lemma ncard_not_injective_le :
     {x : W → V | ¬ Injective x}.ncard ≤
       Fintype.card W ^ 2 * Fintype.card V ^ (Fintype.card W - 1) := by
   classical
-  refine (Set.ncard_le_ncard (t := ⋃ p ∈ ({p | p.1 ≠ p.2} : Finset (W × W)),
-    {x : W → V | x p.1 = x p.2}) ?_).trans ?_
+  refine (Set.ncard_le_ncard (t := ⋃ p ∈ (univ : Finset W).offDiag,
+    (fun (a, b) ↦ {x : W → V | x a = x b}) p) ?_).trans ?_
   · intro x hx
     obtain ⟨a, b, hab, hne⟩ := not_injective_iff.mp hx
     simpa using ⟨a, b, hne, hab⟩
   · refine (set_ncard_biUnion_le _ _).trans
       ((sum_le_card_nsmul _ _ (Fintype.card V ^ (Fintype.card W - 1)) ?_).trans ?_)
-    · intro p hp
-      exact ncard_setOf_apply_eq_le (by simpa using hp)
-    · rw [smul_eq_mul]
-      refine Nat.mul_le_mul_right _ ((card_filter_le _ _).trans_eq ?_)
-      simp [sq]
+    · rintro ⟨a, b⟩ hab
+      exact ncard_setOf_apply_eq_le (by simpa using hab)
+    · rw [smul_eq_mul, offDiag_card, card_univ, sq]
+      exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
 
 /-- The number of non-injective maps `W → V`, in the form used to compare it with `|V| ^ |W|`. -/
 lemma ncard_not_injective_mul_le :

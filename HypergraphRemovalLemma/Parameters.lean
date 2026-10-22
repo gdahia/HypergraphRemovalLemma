@@ -7,8 +7,6 @@ module
 
 public import HypergraphRemovalLemma.Regularity
 
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity.Basic
 
 /-!
 # The parameters of the removal lemma

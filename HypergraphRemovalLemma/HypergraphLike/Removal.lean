@@ -13,14 +13,8 @@ public import Mathlib.Data.Set.Card
 import HypergraphRemovalLemma.Bounds
 import HypergraphRemovalLemma.MapCount
 import HypergraphRemovalLemma.SetFamily
-import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Data.Set.Finite.Powerset
-import Mathlib.Tactic.Linarith.Frontend
-import Mathlib.Tactic.NormNum.Abs
-import Mathlib.Tactic.NormNum.DivMod
-import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
-import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # The removal lemma for hypergraph-like structures
@@ -35,13 +29,15 @@ incident to each edge of `F` onto the set of vertices incident to some edge of `
 
 ## Main statements
 
-* `HypergraphLike.hom_removal`: if every edge of `F` has at most `k` incident vertices and there
-  are at most `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` to `G`,
-  then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every
-  homomorphism maps the vertex set of an edge of `F` onto a member of `D`.
-* `HypergraphLike.copy_removal`: the same for injective homomorphisms, with
-  `ack (2 * |W| + 12)`. At most `|W| ^ 2 |V(G)| ^ (|W| - 1)` maps are not injective, and the
-  extra level of the Ackermann function absorbs them.
+* `HypergraphLike.exists_subset_ncard_le_forall_isHom_exists_image_mem_of_ncard_le`: if every
+  edge of `F` has at most `k` incident vertices and there are at most
+  `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` to `G`, then there
+  is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every homomorphism
+  maps the vertex set of an edge of `F` onto a member of `D`.
+* `HypergraphLike.exists_subset_ncard_le_forall_isHom_injective_exists_image_mem_of_ncard_le`:
+  the same for injective homomorphisms, with `ack (2 * |W| + 12)`. At most
+  `|W| ^ 2 |V(G)| ^ (|W| - 1)` maps are not injective, and the extra level of the Ackermann
+  function absorbs them.
 -/
 
 @[expose] public section
@@ -62,7 +58,9 @@ each edge of `F` onto the set of vertices incident to some edge of `G`. -/
 def IsHom (F : Gr₁) (G : Gr₂) (φ : W → V) : Prop :=
   (∀ w, φ w ∈ V(G)) ∧ ∀ e ∈ E(F), ∃ e' ∈ E(G), incVerts G e' = φ '' incVerts F e
 
-lemma IsHom.apply_mem_verts (h : IsHom F G φ) (w : W) : φ w ∈ V(G) := h.1 w
+lemma IsHom.apply_mem_verts (h : IsHom F G φ) (w : W) : φ w ∈ V(G) := by
+  obtain ⟨h, -⟩ := h
+  exact h w
 
 /-- A structure with finitely many vertices has finitely many vertex sets of edges. -/
 lemma finite_image_incVerts (hG : V(G).Finite) : (incVerts G '' E(G)).Finite := by
@@ -107,18 +105,19 @@ many vertices. If there are at most `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + �
 homomorphisms from `F` to `G`, then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of
 edges of `G` such that every homomorphism maps the vertex set of an edge of `F` onto a member of
 `D`. -/
-theorem hom_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
-    {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁] [HypergraphLike V I₂ E₂ Gr₂]
-    (F : Gr₁) (G : Gr₂) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
+lemma exists_subset_ncard_le_forall_isHom_exists_image_mem_of_ncard_le [Fintype W] {ε : ℝ}
+    (hε : 0 < ε) (F : Gr₁) (G : Gr₂) {k : ℕ} (hG : V(G).Finite)
+    (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
     (hcount : {φ : W → V | IsHom F G φ}.ncard ≤ (V(G).ncard : ℝ) ^ Fintype.card W /
       ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊)) :
     ∃ D ⊆ incVerts G '' E(G), D.ncard ≤ ε * V(G).ncard ^ k ∧
       ∀ φ, IsHom F G φ → ∃ e ∈ E(F), φ '' incVerts F e ∈ D := by
   have := hG.fintype
   rw [ncard_eq_toFinset_card' V(G), toFinset_card] at hcount ⊢
-  obtain ⟨D, hD, hDcard, hDhom⟩ := HypergraphRemovalLemma.setFamily_removal W hε V(G)
-    (incVerts F '' E(F))
-    {t | Subtype.val '' t ∈ incVerts G '' E(G)} k (forall_mem_image.mpr hk)
+  obtain ⟨D, hD, hDcard, hDhom⟩ :=
+    HypergraphRemovalLemma.exists_subset_ncard_le_forall_exists_image_mem_of_ncard_le hε
+      (incVerts F '' E(F)) {t : Set V(G) | Subtype.val '' t ∈ incVerts G '' E(G)}
+      (forall_mem_image.mpr hk)
     ((Nat.cast_le.mpr ((ncard_le_ncard fun _ h ↦ isHom_val_comp_iff.mpr h).trans
       (ncard_setOf_isHom_val_comp_le hG))).trans hcount)
   refine ⟨image Subtype.val '' D, image_subset_iff.mpr hD,
@@ -154,9 +153,9 @@ finitely many vertices. If there are at most
 `|V(G)| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` injective homomorphisms from `F` to `G`,
 then there is a set `D` of at most `ε |V(G)| ^ k` vertex sets of edges of `G` such that every
 injective homomorphism maps the vertex set of an edge of `F` onto a member of `D`. -/
-theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
-    {I₁ E₁ I₂ E₂ Gr₁ Gr₂ : Type*} [HypergraphLike W I₁ E₁ Gr₁] [HypergraphLike V I₂ E₂ Gr₂]
-    (F : Gr₁) (G : Gr₂) (k : ℕ) (hG : V(G).Finite) (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
+lemma exists_subset_ncard_le_forall_isHom_injective_exists_image_mem_of_ncard_le [Fintype W]
+    {ε : ℝ} (hε : 0 < ε) (F : Gr₁) (G : Gr₂) {k : ℕ} (hG : V(G).Finite)
+    (hk : ∀ e ∈ E(F), (incVerts F e).ncard ≤ k)
     (hcount : {φ : W → V | IsHom F G φ ∧ Injective φ}.ncard ≤
       (V(G).ncard : ℝ) ^ Fintype.card W /
         ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
@@ -165,7 +164,7 @@ theorem copy_removal (W : Type u) [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Typ
   have hs : 1 ≤ Fintype.card W + ⌈1 / ε⌉₊ := by grind [Nat.ceil_pos.mpr (one_div_pos.mpr hε)]
   rcases le_or_gt (2 * (Fintype.card W : ℝ) ^ 2 *
     ack (2 * Fintype.card W + 11) (Fintype.card W + ⌈1 / ε⌉₊) + 1) (V(G).ncard : ℝ) with hn | hn
-  · refine (hom_removal W hε F G k hG hk ?_).imp
+  · refine (exists_subset_ncard_le_forall_isHom_exists_image_mem_of_ncard_le hε F G hG hk ?_).imp
       fun D ⟨hD, hDcard, hDhom⟩ ↦ ⟨hD, hDcard, fun φ hφ _ ↦ hDhom φ hφ⟩
     refine (Nat.cast_le.mpr (ncard_setOf_isHom_le_add hG)).trans ?_
     rw [Nat.cast_add]

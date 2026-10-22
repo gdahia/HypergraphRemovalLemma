@@ -136,7 +136,9 @@ lemma totalEnergy_le (𝓔 : Finset (Finset J)) (T ℬ : Finset J → Finset (Fi
   apply sum_le_sum
   intro e _
   rw [card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
-  exact sum_le_sum fun A _ ↦ energy_ind_le_one _ A
+  apply sum_le_sum
+  intro A _
+  exact energy_ind_le_one _ A
 
 lemma sum_energy_sub_le_totalEnergy_sub (T : Finset J → Finset (Finset (J → V))) (h : ℬ ≤ ℬ')
     (he : e ∈ 𝓔) :
@@ -145,14 +147,18 @@ lemma sum_energy_sub_le_totalEnergy_sub (T : Finset J → Finset (Finset (J → 
   simp_rw [totalEnergy, ← sum_sub_distrib]
   apply single_le_sum (f := fun e ↦ ∑ A ∈ T e,
     (energy (lower ℬ' e) (ind A) - energy (lower ℬ e) (ind A))) _ he
-  exact fun e _ ↦ sum_nonneg fun A _ ↦ sub_nonneg.mpr (energy_mono _ (lower_mono h e))
+  intro e _
+  apply sum_nonneg
+  intro A _
+  exact sub_nonneg.mpr (energy_mono _ (lower_mono h e))
 
 lemma energy_sub_le_totalEnergy_sub (h : ℬ ≤ ℬ') (he : e ∈ 𝓔) (hA : A ∈ T e) :
     energy (lower ℬ' e) (ind A) - energy (lower ℬ e) (ind A) ≤
       totalEnergy 𝓔 T ℬ' - totalEnergy 𝓔 T ℬ := by
   apply le_trans _ (sum_energy_sub_le_totalEnergy_sub T h he)
   apply single_le_sum (f := fun A ↦ energy (lower ℬ' e) (ind A) - energy (lower ℬ e) (ind A)) _ hA
-  exact fun A _ ↦ sub_nonneg.mpr (energy_mono _ (lower_mono h e))
+  intro A _
+  exact sub_nonneg.mpr (energy_mono _ (lower_mono h e))
 
 /-- If `A` has `e`-discrepancy more than `δ` with respect to `lower ℬ e`, then adding one set to
 the family of each face of `e` increases the total energy by `δ ^ 2`. -/

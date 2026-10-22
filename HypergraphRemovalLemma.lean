@@ -10,6 +10,7 @@ public import HypergraphRemovalLemma.Average
 public import HypergraphRemovalLemma.Bounds
 public import HypergraphRemovalLemma.Bundle
 public import HypergraphRemovalLemma.CondExp
+public import HypergraphRemovalLemma.Corners
 public import HypergraphRemovalLemma.Counting
 public import HypergraphRemovalLemma.Discrepancy
 public import HypergraphRemovalLemma.Good
@@ -24,5 +25,7 @@ public import HypergraphRemovalLemma.Partite
 public import HypergraphRemovalLemma.Regularity
 public import HypergraphRemovalLemma.SetFamily
 public import HypergraphRemovalLemma.SimpleGraph
+public import HypergraphRemovalLemma.Szemeredi
+public import HypergraphRemovalLemma.SzemerediNat
 
 /-! # The hypergraph removal lemma -/

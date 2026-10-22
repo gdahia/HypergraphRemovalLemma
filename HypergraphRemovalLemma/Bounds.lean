@@ -5,11 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import HypergraphRemovalLemma.Ackermann
 public import HypergraphRemovalLemma.Parameters
 
 import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.Tactic.FieldSimp
+public import Mathlib.Computability.Ackermann
+import HypergraphRemovalLemma.Ackermann
 
 /-!
 # The bounds of the removal lemma
@@ -43,7 +43,7 @@ variable {M L s c n E y : ℕ}
 
 /-! ### Changes of the parameters -/
 
-private lemma ceil_one_div_div_le (ε : ℝ) (a : ℕ) : ⌈1 / (ε / a)⌉₊ ≤ a * ⌈1 / ε⌉₊ := by
+lemma ceil_one_div_div_le (ε : ℝ) (a : ℕ) : ⌈1 / (ε / a)⌉₊ ≤ a * ⌈1 / ε⌉₊ := by
   rw [Nat.ceil_le, one_div_div, Nat.cast_mul, div_eq_mul_one_div]
   exact mul_le_mul_of_nonneg_left (Nat.le_ceil _) (Nat.cast_nonneg a)
 

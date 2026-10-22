@@ -145,7 +145,9 @@ lemma sq_expect_mul_ind_copies_le (b : (J → V) → ℝ) :
       ← mul_assoc (ind _ x), ind_mul_self]
     apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
     rw [mul_expect]
-    exact expect_le_expect fun w _ ↦ ind_copies_erase_piecewise_le hA hG hg₀ x w
+    apply expect_le_expect
+    intro w _
+    exact ind_copies_erase_piecewise_le hA hG hg₀ x w
   rw [← sq_abs]
   apply (pow_le_pow_left₀ (abs_nonneg _) h 2).trans
   apply (expect_mul_sq_le_sq_mul_sq _ _ _).trans_eq
@@ -351,7 +353,7 @@ lemma abs_expect_ind_copies_sub_prod_le_of_erase (hA : IsRegularFamily H A p ρ 
 /-- **The counting lemma.** For a regular family with admissible parameters, the proportion of
 copies of a bundle `G` with edges of size less than `D` and `2 ^ D * #G ≤ N` differs from the
 product of the `p (g.image π)` by at most `2 * θ * #G` times this product. -/
-theorem abs_expect_ind_copies_sub_prod_le (hA : IsRegularFamily H A p ρ η κ)
+lemma abs_expect_ind_copies_sub_prod_le (hA : IsRegularFamily H A p ρ η κ)
     (hP : IsAdmissible ρ η κ θ ρ₀ N) {D : ℕ} (hG : IsBundle H π G) (hD : ∀ g ∈ G, #g < D)
     (hN : 2 ^ D * #G ≤ N) :
     |𝔼 v, ind (copies A π G) v - ∏ g ∈ G, p (g.image π)| ≤

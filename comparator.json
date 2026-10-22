@@ -2,9 +2,13 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "HypergraphRemovalLemma.partite_hypergraph_removal",
-    "HypergraphRemovalLemma.hypergraph_removal",
-    "HypergraphRemovalLemma.graph_removal"
+    "HypergraphRemovalLemma.exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le'",
+    "Hypergraph.exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le'",
+    "SimpleGraph.exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le'",
+    "HypergraphRemovalLemma.exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card'",
+    "HypergraphRemovalLemma.exists_ne_zero_forall_add_mul_mem_of_ack_le'",
+    "HypergraphRemovalLemma.exists_ne_zero_forall_add_smul_mem_of_ack_le_card'",
+    "HypergraphRemovalLemma.exists_pos_forall_add_smul_mem_of_ack_le'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
