@@ -268,8 +268,11 @@ lemma IsRegularFamily.pow_le_prod (hA : IsRegularFamily H A p ρ η κ) (hG : Is
     (h : ∀ g ∈ S, r ≤ ρ #(g.image π)) : r ^ N ≤ ∏ g ∈ S, p (g.image π) := by
   apply (pow_le_pow_of_le_one hr hr₁ hSN).trans
   rw [← prod_const]
-  exact prod_le_prod₀ (fun _ _ ↦ hr) fun g hg ↦
-    (h g hg).trans (hA.le_p _ (hG.image_mem g (hS hg)))
+  apply prod_le_prod₀
+  · intro _ _
+    exact hr
+  · intro g hg
+    exact (h g hg).trans (hA.le_p _ (hG.image_mem g (hS hg)))
 
 private lemma mul_le_sq_mul {X Y Q a b t r s : ℝ} (hX : X ≤ s * Y) (hY : Y ≤ 2 * a)
     (hQ : Q ≤ 2 * (a * b ^ 2)) (hQ₀ : 0 ≤ Q) (hs₀ : 0 ≤ s) (hs : 4 * s ≤ (θ * r) ^ 2)
@@ -377,14 +380,15 @@ lemma abs_expect_ind_copies_sub_prod_le (hA : IsRegularFamily H A p ρ η κ)
           ((Nat.mul_le_mul_left _ (card_erase_le)).trans hN)
       · apply le_two_mul_of_abs_sub_le (ih (hG.ssubsets hg₀) _ _) (hθ _ _) (hA.prod_pos hP
           (hG.ssubsets hg₀) subset_rfl).le
-        · exact fun g hg ↦ (card_lt_card (mem_ssubsets.mp hg)).trans_le
-            (Nat.lt_succ_iff.mp (hD g₀ hg₀))
+        · intro g hg
+          exact (card_lt_card (mem_ssubsets.mp hg)).trans_le (Nat.lt_succ_iff.mp (hD g₀ hg₀))
         · exact (Nat.mul_le_mul (Nat.pow_le_pow_right two_pos D.le_succ)
             (card_le_card ((hG.ssubsets_subset_erase hg₀).trans (erase_subset _ _)))).trans hN
         · exact (card_le_card ((hG.ssubsets_subset_erase hg₀).trans (erase_subset _ _))).trans hGN
       · apply le_two_mul_of_abs_sub_le (ih (hG.double hg₀) _ _) (hθ _ _) (hA.prod_pos hP
           (hG.double hg₀) subset_rfl).le
-        · exact fun g hg ↦ (card_lt_of_mem_double hg).trans_le (Nat.lt_succ_iff.mp (hD g₀ hg₀))
+        · intro g hg
+          exact (card_lt_of_mem_double hg).trans_le (Nat.lt_succ_iff.mp (hD g₀ hg₀))
         · exact (Nat.mul_le_mul_left _ (hG.card_double_le hg₀)).trans
             (by rwa [← mul_assoc, ← pow_succ])
         · exact (hG.card_double_le hg₀).trans <|

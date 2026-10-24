@@ -68,8 +68,10 @@ $n \ge \operatorname{ack}(2r + 4|S| + 16, r + |S| + m + \lceil 1/\delta \rceil)$
 least $\delta n^r$ points of $\lbrace 0, \dots, n - 1 \rbrace^\kappa$ contains the points
 $a + d s$ for $s \in S$, for some $d > 0$.
 
-[Challenge.lean](Challenge.lean) contains these seven statements in terms of Mathlib, under the
-same names with a prime and with `sorry` placeholders, and [Solution.lean](Solution.lean) proves
+[HypergraphRemovalLemmaPalomar/Challenge.lean](HypergraphRemovalLemmaPalomar/Challenge.lean)
+contains these seven statements in terms of Mathlib, under the same names with a prime and with
+`sorry` placeholders, and
+[HypergraphRemovalLemmaPalomar/Solution.lean](HypergraphRemovalLemmaPalomar/Solution.lean) proves
 each of them by the library theorem. The library and the solution contain no `sorry`, and the
 theorems depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -115,19 +117,26 @@ files under `HypergraphRemovalLemma/Mathlib/` contain the class and its instance
 | `Szemeredi.lean` | Szemerédi's theorem and the multidimensional Szemerédi theorem in finite abelian groups |
 | `SzemerediNat.lean` | Szemerédi's theorem and the multidimensional Szemerédi theorem in $\mathbb{N}$ |
 
+| Files in `HypergraphRemovalLemmaPalomar/` | Contents |
+| --- | --- |
+| `Challenge.lean` | The seven statements, with `sorry` |
+| `Solution.lean` | The proofs of the statements of `Challenge.lean` |
+
 [formalization.yaml](formalization.yaml) records the differences from the paper, the scope, and
 the use of AI coding agents.
 
 ## Verification
 
-`Challenge.lean` imports Mathlib modules only and states the seven theorems above with `sorry`.
-A copy of a hypergraph is written out as an injective map of the vertices that sends edges onto
-edges, and the copies of a graph are counted by `SimpleGraph.labelledCopyCount`.
-`Solution.lean` imports the library and proves the same declarations.
+`HypergraphRemovalLemmaPalomar/Challenge.lean` imports Mathlib modules only and states the seven
+theorems above with `sorry`. A copy of a hypergraph is written out as an injective map of the
+vertices that sends edges onto edges, and the copies of a graph are counted by
+`SimpleGraph.labelledCopyCount`. `HypergraphRemovalLemmaPalomar/Solution.lean` imports the
+library and proves the same declarations.
 
-`comparator.json` names the seven theorems and permits only the axioms `propext`, `Quot.sound`
-and `Classical.choice`. A comparator checks that each declaration in `Solution` has the same
-statement as in `Challenge` and that its proof uses no other axioms.
+`comparator.json` names the modules `HypergraphRemovalLemmaPalomar.Challenge` and
+`HypergraphRemovalLemmaPalomar.Solution` and the seven theorems, and permits only the axioms
+`propext`, `Quot.sound` and `Classical.choice`. A comparator checks that each declaration in the
+solution has the same statement as in the challenge and that its proof uses no other axioms.
 
 ## Build
 
@@ -140,7 +149,7 @@ lake build
 ```
 
 The default build includes the library, challenge, and solution. The `sorry` warnings from
-`Challenge.lean` are expected.
+`HypergraphRemovalLemmaPalomar/Challenge.lean` are expected.
 
 CI also runs `scripts/check-lean-sources.py`, `scripts/validate-formalization.rb` and
 `scripts/verify-comparator.sh`. The last one needs Linux with `bwrap`.

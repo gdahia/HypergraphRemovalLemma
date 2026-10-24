@@ -51,7 +51,8 @@ lemma isHom_iff :
   · rintro ⟨e', he', h⟩
     rw [← h, incVerts_eq he']
     exact he'
-  · exact fun h ↦ ⟨_, h, incVerts_eq h⟩
+  · intro h
+    exact ⟨_, h, incVerts_eq h⟩
 
 private lemma ncard_incVerts_le {k : ℕ} (hk : ∀ e ∈ E(F), e.ncard ≤ k) :
     ∀ e ∈ E(F), (HypergraphLike.incVerts F e).ncard ≤ k :=

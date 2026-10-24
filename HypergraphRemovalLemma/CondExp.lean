@@ -115,7 +115,8 @@ lemma atom_eq_of_mem_atoms (hA : A ∈ atoms 𝒮) (hx : x ∈ A) : atom 𝒮 x 
 lemma card_atoms_le (𝒮 : Finset (Finset Ω)) : #(atoms 𝒮) ≤ 2 ^ #𝒮 := by
   rw [← card_powerset]
   apply card_le_card_of_injOn (fun A ↦ {s ∈ 𝒮 | A ⊆ s})
-  · exact fun A _ ↦ mem_coe.mpr (mem_powerset.mpr (filter_subset _ _))
+  · intro A _
+    exact mem_coe.mpr (mem_powerset.mpr (filter_subset _ _))
   · intro A hA B hB hAB
     obtain ⟨a, -, rfl⟩ := mem_image.mp (mem_coe.mp hA)
     obtain ⟨b, -, rfl⟩ := mem_image.mp (mem_coe.mp hB)
@@ -195,7 +196,8 @@ lemma sum_atoms_ind_mul (𝒮 : Finset (Finset Ω)) (x : Ω) (F : Finset Ω → 
   · simp [ind_apply]
   · intro A hA hne
     grind [atom_eq_of_mem_atoms]
-  · exact fun h ↦ absurd (atom_mem_atoms 𝒮 x) h
+  · intro h
+    exact absurd (atom_mem_atoms 𝒮 x) h
 
 /-- The part of `A` on which the conditional density of `A` is less than `ρ` has density at most
 `ρ`. -/
@@ -240,7 +242,7 @@ lemma energy_eq_add (f : Ω → ℝ) (h : 𝒮 ⊆ 𝒯) :
 
 lemma energy_mono (f : Ω → ℝ) (h : 𝒮 ⊆ 𝒯) : energy 𝒮 f ≤ energy 𝒯 f := by
   rw [energy_eq_add f h]
-  exact le_add_of_nonneg_right (expect_nonneg fun _ _ ↦ sq_nonneg _)
+  exact le_add_of_nonneg_right (by positivity)
 
 lemma energy_ind_le_one (𝒮 : Finset (Finset Ω)) (A : Finset Ω) : energy 𝒮 (ind A) ≤ 1 := by
   cases isEmpty_or_nonempty Ω
@@ -258,9 +260,11 @@ lemma sq_expect_sub_condExp_mul_ind_le (f : Ω → ℝ) (h : 𝒮 ⊆ 𝒯)
   simp only [sub_mul, expect_sub_distrib, ← expect_condExp_mul (𝒮 := 𝒯) (g := ind U) f (by grind)]
   simp only [← expect_sub_distrib, ← sub_mul]
   apply (expect_mul_sq_le_sq_mul_sq _ _ _).trans
-  apply mul_le_of_le_one_right (expect_nonneg fun _ _ ↦ sq_nonneg _)
+  apply mul_le_of_le_one_right (by positivity)
   cases isEmpty_or_nonempty Ω
   · simp
-  · exact expect_le univ_nonempty fun x _ ↦ pow_le_one₀ (ind_nonneg U x) (ind_le_one U x)
+  · apply expect_le univ_nonempty
+    intro x _
+    exact pow_le_one₀ (ind_nonneg U x) (ind_le_one U x)
 
 end HypergraphRemovalLemma

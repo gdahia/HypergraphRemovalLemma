@@ -119,7 +119,8 @@ lemma atom_eq_of_dependsOn (h𝒮 : ∀ s ∈ 𝒮, DependsOn (· ∈ s) e) (hxy
     atom 𝒮 x = atom 𝒮 y := by
   apply atom_eq_of_mem
   rw [mem_atom]
-  exact fun s hs ↦ iff_of_eq (h𝒮 s hs hxy)
+  intro s hs
+  exact iff_of_eq (h𝒮 s hs hxy)
 
 namespace Supported
 

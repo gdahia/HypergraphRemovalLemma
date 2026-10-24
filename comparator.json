@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "HypergraphRemovalLemmaPalomar.Challenge",
+  "solution_module": "HypergraphRemovalLemmaPalomar.Solution",
   "theorem_names": [
     "HypergraphRemovalLemma.exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le'",
     "Hypergraph.exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le'",
