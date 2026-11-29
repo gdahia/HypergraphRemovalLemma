@@ -141,8 +141,8 @@ lake exe cache get
 lake build
 ```
 
-The default build includes the library, the challenge and the solution, with the expected `sorry`
-warnings from `Challenge.lean`.
+The default build includes the library and the solution. `lake build Challenge` builds the
+statements, with the expected `sorry` warnings.
 
 CI also runs `scripts/check-lean-sources.py`, `scripts/validate-formalization.rb` and
 `scripts/verify-comparator.sh`. The last one needs Linux with `bwrap`.
