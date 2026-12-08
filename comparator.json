@@ -5,9 +5,9 @@
     "HypergraphRemovalLemma.partite_hypergraph_removal'",
     "Hypergraph.hypergraph_removal'",
     "SimpleGraph.graph_removal'",
-    "HypergraphRemovalLemma.exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card'",
+    "HypergraphRemovalLemma.exists_ne_zero_injective_forall_add_nsmul_mem_of_ack_le_card'",
     "HypergraphRemovalLemma.exists_ne_zero_forall_add_mul_mem_of_ack_le'",
-    "HypergraphRemovalLemma.exists_ne_zero_forall_add_smul_mem_of_ack_le_card'",
+    "HypergraphRemovalLemma.exists_ne_zero_injOn_forall_add_smul_mem_of_ack_le_card'",
     "HypergraphRemovalLemma.exists_pos_forall_add_smul_mem_of_ack_le'"
   ],
   "definition_names": [],

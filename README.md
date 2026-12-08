@@ -24,14 +24,14 @@ $$\left\lvert E_e \setminus E'_e\right\rvert \le \varepsilon \left\lvert V\right
 such that no map lies in $E'\_e$ for every $e \in H$, where a set of maps $J \to V$ depends only
 on $e \subseteq J$ if membership in it is determined by the restriction of the map to $e$.
 
-**Theorem 2** (`Hypergraph.hypergraph_removal`). Let $W$ be a finite type with $n$ elements and
-$\varepsilon > 0$. Let $F$ be a hypergraph on $W$ whose edges have at most $k$ vertices, and $G$ a
-hypergraph with finitely many vertices. If at most
+**Theorem 2** (`Hypergraph.hypergraph_removal`). Let $\varepsilon > 0$, let $F$ be a hypergraph
+with $n$ vertices whose edges have at most $k$ vertices, and let $G$ be a hypergraph with finitely
+many vertices. If at most
 
 $$\frac{\left\lvert V(G)\right\rvert^n}{\mathrm{ack}(2n + 12, n + \lceil 1/\varepsilon \rceil)}$$
 
-injective maps from $W$ to the vertices of $G$ send the edges of $F$ onto edges of $G$, then there
-is a hypergraph $G'$ on the vertices of $G$ with $E(G') \subseteq E(G)$ and
+injective maps from $V(F)$ to $V(G)$ send the edges of $F$ onto edges of $G$, then there is a
+hypergraph $G'$ on the vertices of $G$ with $E(G') \subseteq E(G)$ and
 
 $$\left\lvert E(G) \setminus E(G')\right\rvert \le \varepsilon \left\lvert V(G)\right\rvert^k$$
 
@@ -47,13 +47,14 @@ labelled copies of $H$, then $G$ has a subgraph $G'$ without copies of $H$ with
 
 $$\left\lvert E(G) \setminus E(G')\right\rvert \le \varepsilon \left\lvert V\right\rvert^2.$$
 
-**Theorem 4** (`exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card`). Let $G$ be a finite abelian
-group, $k \in \mathbb{N}$ and $\delta > 0$. If
+**Theorem 4** (`exists_ne_zero_injective_forall_add_nsmul_mem_of_ack_le_card`). Let $G$ be a
+finite abelian group, $k \in \mathbb{N}$ at most the least prime factor of
+$\left\lvert G\right\rvert$, and $\delta > 0$. If
 
 $$\left\lvert G\right\rvert \ge \mathrm{ack}(2k + 15, k + 2 + \lceil 1/\delta \rceil),$$
 
-then every subset of $G$ with at least $\delta \left\lvert G\right\rvert$ elements contains
-$a, a + d, \dots, a + (k - 1) d$ for some $a$ and some $d \ne 0$.
+then every subset of $G$ with at least $\delta \left\lvert G\right\rvert$ elements contains $k$
+distinct elements $a, a + d, \dots, a + (k - 1) d$ for some $a$ and some $d \ne 0$.
 
 **Theorem 5** (`exists_ne_zero_forall_add_mul_mem_of_ack_le`). Let $k \in \mathbb{N}$ and
 $\delta > 0$. If
@@ -63,15 +64,17 @@ $$n \ge \mathrm{ack}(4k + 19, k + \lceil 1/\delta \rceil),$$
 then every subset of $\lbrace 0, \dots, n - 1 \rbrace$ with at least $\delta n$ elements contains
 $a, a + d, \dots, a + (k - 1) d$ for some $a$ and some $d \ne 0$.
 
-**Theorem 6** (`exists_ne_zero_forall_add_smul_mem_of_ack_le_card`). Let $G$ be a finite abelian
-group, $\kappa$ a finite type with $r$ elements, $S$ a finite set of points of $\mathbb{Z}^\kappa$
-and $\delta > 0$. If
+**Theorem 6** (`exists_ne_zero_injOn_forall_add_smul_mem_of_ack_le_card`). Let $G$ be a finite
+abelian group, $\kappa$ a finite type with $r$ elements, $S$ a finite set of points of
+$\mathbb{Z}^\kappa$ and $\delta > 0$. Let $p$ be the least prime factor of
+$\left\lvert G\right\rvert$ and suppose that
+$\left\lvert s_j - t_j\right\rvert < p$ for all $s, t \in S$ and $j \in \kappa$. If
 
 $$\left\lvert G\right\rvert \ge \mathrm{ack}\left(2(r + \left\lvert S\right\rvert) + 13,
 r + \left\lvert S\right\rvert + 1 + \lceil 1/\delta \rceil\right),$$
 
 then every set of at least $\delta \left\lvert G\right\rvert^r$ points of $G^\kappa$ contains the
-points $a + d s$ for $s \in S$, for some $a \in G^\kappa$ and some $d \ne 0$.
+distinct points $a + d s$ for $s \in S$, for some $a \in G^\kappa$ and some $d \ne 0$.
 
 **Theorem 7** (`exists_pos_forall_add_smul_mem_of_ack_le`). Let $\kappa$ be a finite type with $r$
 elements, $S$ a finite set of points of $\mathbb{N}^\kappa$ with coordinates at most $m$, and
@@ -117,10 +120,11 @@ and the use of AI coding agents.
 
 `HypergraphRemovalLemmaPalomar/Challenge.lean` imports only the Mathlib modules
 `Mathlib.Algebra.Order.Archimedean.Real.Basic`, `Mathlib.Combinatorics.Hypergraph.Basic`,
-`Mathlib.Combinatorics.SimpleGraph.Copy` and `Mathlib.Computability.Ackermann`. It states
-Theorems 1 to 7 under the names of the library theorems with a prime, with `sorry`. A copy of a
-hypergraph is written out as an injective map of the vertices that sends edges onto edges, and the
-copies of a graph are counted by `SimpleGraph.labelledCopyCount`.
+`Mathlib.Combinatorics.SimpleGraph.Copy`, `Mathlib.Computability.Ackermann` and
+`Mathlib.Data.Nat.Prime.Defs`. It states Theorems 1 to 7 under the names of the library theorems
+with a prime, with `sorry`. A copy of a hypergraph `F` is written out as an injective map from the
+vertex set `V(F)` that sends edges onto edges, and the copies of a graph are counted by
+`SimpleGraph.labelledCopyCount`.
 `HypergraphRemovalLemmaPalomar/Solution.lean` proves each statement by the library theorem.
 `comparator.json` names these theorems, `HypergraphRemovalLemmaPalomar.Challenge` and
 `HypergraphRemovalLemmaPalomar.Solution` as the modules to compare, no definitions, and `propext`,

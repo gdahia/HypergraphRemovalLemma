@@ -7,10 +7,11 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Computability.Ackermann
+public import Mathlib.Data.Nat.Prime.Defs
 
 import HypergraphRemovalLemma.Corners
 import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Data.Fintype.BigOperators
+import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Szemerédi's theorem in finite abelian groups
@@ -20,11 +21,16 @@ import Mathlib.Data.Fintype.BigOperators
 * `exists_add_single_mem_and_add_smul_mem`: if `|G|` is large, every set of at least
   `δ |G| ^ |κ|` points of `κ → G` contains a point `a` with `a + d eⱼ` for `j : κ` and
   `a + d vᵢ` for `i : ι`, for given vectors `vᵢ` of `κ → ℤ` and some `d ≠ 0`.
-* `exists_ne_zero_forall_add_smul_mem_of_ack_le_card`: the multidimensional Szemerédi theorem.
-  Every dense set of points of `κ → G` contains `a + d s` for all `s` in a finite set `S` of
-  points of `κ → ℤ`, for some `d ≠ 0`.
-* `exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card`: Szemerédi's theorem. Every dense subset
-  of `G` contains an arithmetic progression of length `k` with common difference `d ≠ 0`.
+* `exists_ne_zero_injOn_forall_add_smul_mem_of_ack_le_card`: the multidimensional Szemerédi
+  theorem. Let `S` be a finite set of points of `κ → ℤ` whose coordinates differ by less than the
+  least prime factor of `|G|`. Every dense set of points of `κ → G` contains the distinct points
+  `a + d s` for `s ∈ S`, for some `d ≠ 0`.
+* `exists_ne_zero_injective_forall_add_nsmul_mem_of_ack_le_card`: Szemerédi's theorem. If `k` is
+  at most the least prime factor of `|G|`, every dense subset of `G` contains an arithmetic
+  progression of `k` distinct terms with common difference `d ≠ 0`.
+
+The condition on the least prime factor of `|G|` makes the points distinct: without it, the
+pattern can collapse, as in a group where `2 • d = 0` for every `d`.
 
 ## Proof
 
@@ -101,7 +107,7 @@ private lemma image_add_single_inr [DecidableEq κ] [DecidableEq ι] (v : ι →
     (x : κ ⊕ ι → G) (d : G) (i : ι) :
     image v (x + Pi.single (.inr i) d) = image v x + fun j ↦ v i j • d := by
   funext j
-  simp [image, Finset.sum_apply, Pi.single_apply, zsmul_add, sum_add_distrib, add_assoc]
+  simp [image, Finset.sum_apply, Pi.single_apply, sum_add_distrib, add_assoc]
 
 end Szemeredi
 
@@ -129,28 +135,49 @@ lemma exists_add_single_mem_and_add_smul_mem [DecidableEq κ] {δ : ℝ} (hδ : 
     rw [← image_add_single_inr]
     simpa using hxd (.inr i)
 
+/-- If `d ≠ 0` and `|m - n|` is less than the least prime factor of `|G|`, then `m • d = n • d`
+only for `m = n`. -/
+private lemma eq_of_zsmul_eq_zsmul {d : G} (hd : d ≠ 0) {m n : ℤ}
+    (hmn : |m - n| < (Fintype.card G).minFac) (h : m • d = n • d) : m = n := by
+  by_contra hne
+  have hle := Nat.le_of_dvd (Int.natAbs_pos.mpr (sub_ne_zero.mpr hne))
+    (Int.natCast_dvd.mp ((addOrderOf_dvd_iff_zsmul_eq_zero (x := d)).mpr
+      (by simp [sub_zsmul, h])))
+  have hmin := Nat.minFac_le_of_dvd (by grind [addOrderOf_pos d, AddMonoid.addOrderOf_eq_one_iff])
+    (addOrderOf_dvd_card (x := d))
+  rw [Int.abs_eq_natAbs] at hmn
+  grind
+
 /-- **The multidimensional Szemerédi theorem** for finite abelian groups. Let `S` be a finite set
-of points of `κ → ℤ`. If `|G| ≥ ack (2 * (|κ| + |S|) + 13) (|κ| + |S| + 1 + ⌈1 / δ⌉₊)`, every set
-`A` of at least `δ |G| ^ |κ|` points of `κ → G` contains the points `a + d s` for `s ∈ S`, for
-some `d ≠ 0`. -/
-theorem exists_ne_zero_forall_add_smul_mem_of_ack_le_card {δ : ℝ} (hδ : 0 < δ)
-    (S : Finset (κ → ℤ))
+of points of `κ → ℤ` whose coordinates differ by less than the least prime factor of `|G|`. If
+`|G| ≥ ack (2 * (|κ| + |S|) + 13) (|κ| + |S| + 1 + ⌈1 / δ⌉₊)`, every set `A` of at least
+`δ |G| ^ |κ|` points of `κ → G` contains the points `a + d s` for `s ∈ S`, for some `d ≠ 0`, and
+these points are distinct. -/
+theorem exists_ne_zero_injOn_forall_add_smul_mem_of_ack_le_card {δ : ℝ} (hδ : 0 < δ)
+    (S : Finset (κ → ℤ)) (hS : ∀ s ∈ S, ∀ t ∈ S, ∀ j, |s j - t j| < (Fintype.card G).minFac)
     (hG : ack (2 * (Fintype.card κ + #S) + 13) (Fintype.card κ + #S + 1 + ⌈1 / δ⌉₊) ≤
       Fintype.card G)
     (A : Finset (κ → G)) (hA : δ * Fintype.card G ^ Fintype.card κ ≤ #A) :
-    ∃ (a : κ → G) (d : G), d ≠ 0 ∧ ∀ s ∈ S, a + (fun j ↦ s j • d) ∈ A := by
+    ∃ (a : κ → G) (d : G), d ≠ 0 ∧ Set.InjOn (fun s : κ → ℤ ↦ a + fun j ↦ s j • d) S ∧
+      ∀ s ∈ S, a + (fun j ↦ s j • d) ∈ A := by
   classical
   obtain ⟨a, d, hd, -, -, h⟩ := exists_add_single_mem_and_add_smul_mem (ι := S) hδ
     (by rwa [Fintype.card_coe]) Subtype.val A hA
-  exact ⟨a, d, hd, fun s hs ↦ h ⟨s, hs⟩⟩
+  refine ⟨a, d, hd, ?_, fun s hs ↦ h ⟨s, hs⟩⟩
+  intro s hs t ht hst
+  funext j
+  exact eq_of_zsmul_eq_zsmul hd (hS s hs t ht j) (congr_fun (add_left_cancel hst) j)
 
-/-- **Szemerédi's theorem** for finite abelian groups. If
-`|G| ≥ ack (2 * k + 15) (k + 2 + ⌈1 / δ⌉₊)`, every subset of `G` with at least `δ |G|` elements
-contains an arithmetic progression `a, a + d, …, a + (k - 1) d` with `d ≠ 0`. -/
-theorem exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card {k : ℕ} {δ : ℝ} (hδ : 0 < δ)
+/-- **Szemerédi's theorem** for finite abelian groups. Let `k` be at most the least prime factor
+of `|G|`. If `|G| ≥ ack (2 * k + 15) (k + 2 + ⌈1 / δ⌉₊)`, every subset of `G` with at least
+`δ |G|` elements contains an arithmetic progression `a, a + d, …, a + (k - 1) d` of `k` distinct
+terms with `d ≠ 0`. -/
+theorem exists_ne_zero_injective_forall_add_nsmul_mem_of_ack_le_card {k : ℕ} {δ : ℝ}
+    (hδ : 0 < δ) (hk : k ≤ (Fintype.card G).minFac)
     (hG : ack (2 * k + 15) (k + 2 + ⌈1 / δ⌉₊) ≤ Fintype.card G)
     (A : Finset G) (hA : δ * Fintype.card G ≤ #A) :
-    ∃ a d : G, d ≠ 0 ∧ ∀ i : Fin k, a + (i : ℕ) • d ∈ A := by
+    ∃ a d : G, d ≠ 0 ∧ Function.Injective (fun i : Fin k ↦ a + (i : ℕ) • d) ∧
+      ∀ i : Fin k, a + (i : ℕ) • d ∈ A := by
   classical
   have hG' : ack (2 * (Fintype.card Unit + Fintype.card (Fin k)) + 13)
       (Fintype.card Unit + Fintype.card (Fin k) + 1 + ⌈1 / δ⌉₊) ≤ Fintype.card G := by
@@ -158,7 +185,11 @@ theorem exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card {k : ℕ} {δ : ℝ} 
       (by grind : 1 + k + 1 = k + 2)]
   obtain ⟨a, d, hd, -, -, h⟩ := exists_add_single_mem_and_add_smul_mem hδ hG' (fun i _ ↦ i)
     (A.map (Equiv.funUnique Unit G).symm.toEmbedding) (by simpa using hA)
-  refine ⟨a (), d, hd, ?_⟩
+  refine ⟨a (), d, hd, ?_, ?_⟩
+  · intro i i' hii'
+    have := eq_of_zsmul_eq_zsmul hd (m := (i : ℕ)) (n := (i' : ℕ)) (by grind [abs_sub_lt_iff])
+      (by simpa only [natCast_zsmul] using add_left_cancel hii')
+    exact Fin.ext (by exact_mod_cast this)
   intro i
   obtain ⟨b, hb, hba⟩ := mem_map.mp (h i)
   rw [← natCast_zsmul]

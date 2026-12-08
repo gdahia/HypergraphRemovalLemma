@@ -88,14 +88,16 @@ status:
     coordinates, its forms for homomorphisms between families of sets and between
     hypergraph-like structures, and its instances for Mathlib's Hypergraph and SimpleGraph. The
     density below which the removal is possible is the reciprocal of
-    ack (2 |J| + 10) (|J| + ⌈1/ε⌉) for the partite form and of
-    ack (2 |W| + 12) (|W| + ⌈1/ε⌉) for copies of hypergraphs and graphs. The applications are
-    the corners theorem in several dimensions, Szemerédi's theorem and the multidimensional
-    Szemerédi theorem, in finite abelian groups and, for the last two, in {0, …, n - 1}. The
-    size above which they hold is ack (4 k + 19) (k + ⌈1/δ⌉) for progressions of length k in
-    ℕ and ack (2 r + 4 |S| + 16) (r + |S| + m + ⌈1/δ⌉) for a pattern S in ℕ^r with coordinates
-    at most m. The sorry counts refer to the library and Solution.lean; Challenge.lean has one
-    placeholder for each of its seven statements.
+    ack (2 |J| + 10) (|J| + ⌈1/ε⌉) for the partite form, of
+    ack (2 |V(F)| + 12) (|V(F)| + ⌈1/ε⌉) for copies of a hypergraph F and of
+    ack (2 |W| + 12) (|W| + ⌈1/ε⌉) for copies of a graph on W. The applications are the corners
+    theorem in several dimensions, Szemerédi's theorem and the multidimensional Szemerédi
+    theorem, in finite abelian groups and, for the last two, in {0, …, n - 1}. In finite abelian
+    groups the points of the pattern are distinct when its coordinates differ by less than the
+    least prime factor of |G|. The size above which they hold is ack (4 k + 19) (k + ⌈1/δ⌉) for
+    progressions of length k in ℕ and ack (2 r + 4 |S| + 16) (r + |S| + m + ⌈1/δ⌉) for a
+    pattern S in ℕ^r with coordinates at most m. The sorry counts refer to the library and
+    Solution.lean; Challenge.lean has one placeholder for each of its seven statements.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -109,7 +111,7 @@ automation:
         Lean 4, Mathlib, shell, the LaTeX source of the arXiv version of the paper, the GitHub
         CLI to read the Mathlib pull requests.
       cost:
-        wall_time: "five sessions"
+        wall_time: "six sessions"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
@@ -119,8 +121,11 @@ automation:
         graphs and hypergraphs. Later instructions to prove bounds in terms of the Ackermann
         function, to prove Szemerédi's theorem and the multidimensional Szemerédi theorem
         following Mathlib's proofs of Roth's theorem and of the corners theorem, and to
-        restyle the code and the submission files. A last instruction asked to give the three
-        removal lemmas names in the style of Mathlib's triangle_removal.
+        restyle the code and the submission files. A further instruction asked to give the three
+        removal lemmas names in the style of Mathlib's triangle_removal. A last instruction,
+        following a review, asked to strengthen the statements so that copies of a hypergraph
+        are injective maps from its vertex set and the patterns found in finite abelian groups
+        have distinct points.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, chose Tao's proof and wrote the definitions,
@@ -131,8 +136,11 @@ automation:
     SimpleGraph and of the two instances of HypergraphLike. Ackermann.lean is adapted from the
     author's DensityHalesJewett repository. After the restyle, the agent renamed the removal
     lemmas partite_hypergraph_removal, Hypergraph.hypergraph_removal and
-    SimpleGraph.graph_removal. The solution theorems use only propext, Classical.choice and
-    Quot.sound.
+    SimpleGraph.graph_removal. In response to a review, it then restated the hypergraph removal
+    lemma for injective maps from V(F) and added to the Szemerédi theorems in finite abelian
+    groups a bound on the pattern by the least prime factor of |G| and the conclusion that its
+    points are distinct. The solution theorems use only propext, Classical.choice and
+    Quot.sound. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -146,15 +154,16 @@ fidelity:
     the density condition with an unspecified δ depending on ε and |J|.
 
     The paper does not carry out the deduction of the non-partite forms. Here a copy of a
-    hypergraph is an injective map of the vertices that sends edges onto edges, and the
-    vertices are counted in the vertex set of the host hypergraph. For simple graphs the
+    hypergraph F is an injective map from its vertex set V(F) that sends edges onto edges, and
+    the vertices are counted in the vertex set of the host hypergraph. For simple graphs the
     copies are counted by SimpleGraph.labelledCopyCount.
 
     The paper states that the removal lemma implies Szemerédi's theorem and its
     multidimensional form without stating them. Here they are stated with explicit bounds,
     in finite abelian groups and in {0, …, n - 1}. In finite abelian groups the common
-    difference is d ≠ 0. In ℕ the pattern S of the multidimensional theorem has coordinates at
-    most m and the common difference is positive.
+    difference is d ≠ 0, the coordinates of the pattern differ by less than the least prime
+    factor of |G|, and the points of the pattern are distinct. In ℕ the pattern S of the
+    multidimensional theorem has coordinates at most m and the common difference is positive.
 
 review:
   status: "unchecked"
@@ -175,27 +184,31 @@ alignment:
       lean: "Hypergraph.hypergraph_removal'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
-      note: "For Mathlib's Hypergraph."
+      note: "For Mathlib's Hypergraph, with copies given by injective maps from V(F)."
     - source: "Not in the paper: the graph removal lemma"
       lean: "SimpleGraph.graph_removal'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
       note: "For SimpleGraph and labelled copies."
     - source: "Szemerédi's theorem, mentioned in Section 1, in finite abelian groups"
-      lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_nsmul_mem_of_ack_le_card'"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_injective_forall_add_nsmul_mem_of_ack_le_card'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
-      note: "With |G| ≥ ack (2 k + 15) (k + 2 + ⌈1/δ⌉) and common difference d ≠ 0."
+      note: >-
+        With |G| ≥ ack (2 k + 15) (k + 2 + ⌈1/δ⌉), k at most the least prime factor of |G|,
+        common difference d ≠ 0 and k distinct terms.
     - source: "Szemerédi's theorem, mentioned in Section 1"
       lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_mul_mem_of_ack_le'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
       note: "In {0, …, n - 1} for n ≥ ack (4 k + 19) (k + ⌈1/δ⌉)."
     - source: "The multidimensional Szemerédi theorem, mentioned in Section 1, in finite abelian groups"
-      lean: "HypergraphRemovalLemma.exists_ne_zero_forall_add_smul_mem_of_ack_le_card'"
+      lean: "HypergraphRemovalLemma.exists_ne_zero_injOn_forall_add_smul_mem_of_ack_le_card'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
-      note: "For a finite pattern S of points of ℤ^κ, with d ≠ 0 in G."
+      note: >-
+        For a finite pattern S of points of ℤ^κ whose coordinates differ by less than the least
+        prime factor of |G|, with d ≠ 0 in G and distinct points.
     - source: "The multidimensional Szemerédi theorem, mentioned in Section 1"
       lean: "HypergraphRemovalLemma.exists_pos_forall_add_smul_mem_of_ack_le'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
