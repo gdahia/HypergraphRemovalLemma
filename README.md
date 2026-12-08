@@ -10,10 +10,9 @@ multidimensional Szemerédi theorem of Furstenberg and Katznelson (Theorems 6 an
 
 ## Results
 
-**Theorem 1** (`exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le`, Theorem
-1.13 of the paper). Let $J$ be a finite type with $n$ elements, $V$ a finite type and
-$\varepsilon > 0$. Let $H$ be a family of subsets of $J$ and, for $e \in H$, let $E_e$ be a set of
-maps $J \to V$ that depends only on $e$. If at most
+**Theorem 1** (`partite_hypergraph_removal`, Theorem 1.13 of the paper). Let $J$ be a finite type
+with $n$ elements, $V$ a finite type and $\varepsilon > 0$. Let $H$ be a family of subsets of $J$
+and, for $e \in H$, let $E_e$ be a set of maps $J \to V$ that depends only on $e$. If at most
 
 $$\frac{\left\lvert V\right\rvert^n}{\mathrm{ack}(2n + 10, n + \lceil 1/\varepsilon \rceil)}$$
 
@@ -25,11 +24,9 @@ $$\left\lvert E_e \setminus E'_e\right\rvert \le \varepsilon \left\lvert V\right
 such that no map lies in $E'\_e$ for every $e \in H$, where a set of maps $J \to V$ depends only
 on $e \subseteq J$ if membership in it is determined by the restriction of the map to $e$.
 
-**Theorem 2**
-(`Hypergraph.exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le`).
-Let $W$ be a finite type with $n$ elements and $\varepsilon > 0$. Let $F$ be a hypergraph on $W$
-whose edges have at most $k$ vertices, and $G$ a hypergraph with finitely many vertices. If at
-most
+**Theorem 2** (`Hypergraph.hypergraph_removal`). Let $W$ be a finite type with $n$ elements and
+$\varepsilon > 0$. Let $F$ be a hypergraph on $W$ whose edges have at most $k$ vertices, and $G$ a
+hypergraph with finitely many vertices. If at most
 
 $$\frac{\left\lvert V(G)\right\rvert^n}{\mathrm{ack}(2n + 12, n + \lceil 1/\varepsilon \rceil)}$$
 
@@ -40,9 +37,9 @@ $$\left\lvert E(G) \setminus E(G')\right\rvert \le \varepsilon \left\lvert V(G)\
 
 into which there is no such map.
 
-**Theorem 3** (`SimpleGraph.exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le`). Let
-$W$ be a finite type with $n$ elements, $\varepsilon > 0$, $H$ a graph on $W$ and $G$ a graph on a
-finite type $V$. If $G$ contains at most
+**Theorem 3** (`SimpleGraph.graph_removal`). Let $W$ be a finite type with $n$ elements,
+$\varepsilon > 0$, $H$ a graph on $W$ and $G$ a graph on a finite type $V$. If $G$ contains at
+most
 
 $$\frac{\left\lvert V\right\rvert^n}{\mathrm{ack}(2n + 12, n + \lceil 1/\varepsilon \rceil)}$$
 

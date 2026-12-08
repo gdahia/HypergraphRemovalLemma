@@ -119,7 +119,8 @@ automation:
         graphs and hypergraphs. Later instructions to prove bounds in terms of the Ackermann
         function, to prove Szemerédi's theorem and the multidimensional Szemerédi theorem
         following Mathlib's proofs of Roth's theorem and of the corners theorem, and to
-        restyle the code and the submission files.
+        restyle the code and the submission files. A last instruction asked to give the three
+        removal lemmas names in the style of Mathlib's triangle_removal.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, chose Tao's proof and wrote the definitions,
@@ -128,8 +129,10 @@ automation:
     request. A second instance of the same model, started by the first, wrote the first
     versions of the modules MapCount, SetFamily, HypergraphLike.Removal, Hypergraph and
     SimpleGraph and of the two instances of HypergraphLike. Ackermann.lean is adapted from the
-    author's DensityHalesJewett repository. The solution theorems use only propext,
-    Classical.choice and Quot.sound.
+    author's DensityHalesJewett repository. After the restyle, the agent renamed the removal
+    lemmas partite_hypergraph_removal, Hypergraph.hypergraph_removal and
+    SimpleGraph.graph_removal. The solution theorems use only propext, Classical.choice and
+    Quot.sound.
 
 fidelity:
   divergences: >-
@@ -162,19 +165,19 @@ alignment:
   namespace: "HypergraphRemovalLemma"
   statements:
     - source: "Theorem 1.13"
-      lean: "HypergraphRemovalLemma.exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le'"
+      lean: "HypergraphRemovalLemma.partite_hypergraph_removal'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
       note: >-
         With all parts equal to V, any family H, and without the complexity statement. The
         density is 1 / ack (2 |J| + 10) (|J| + ⌈1/ε⌉).
     - source: "Not in the paper: the removal lemma for copies of a hypergraph"
-      lean: "Hypergraph.exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le'"
+      lean: "Hypergraph.hypergraph_removal'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
       note: "For Mathlib's Hypergraph."
     - source: "Not in the paper: the graph removal lemma"
-      lean: "SimpleGraph.exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le'"
+      lean: "SimpleGraph.graph_removal'"
       module: "HypergraphRemovalLemmaPalomar.Challenge"
       status: "proved"
       note: "For SimpleGraph and labelled copies."

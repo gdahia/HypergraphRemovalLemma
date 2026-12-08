@@ -109,9 +109,8 @@ lemma exists_subset_ncard_le_forall_exists_image_mem_of_ncard_le {W : Type u} [F
       (hcount.trans_lt ?_)) x)
     rw [hV, Nat.cast_zero, div_lt_one (by exact_mod_cast ack_pos _ _)]
     exact (pow_le_one₀ le_rfl zero_le_one).trans_lt (by exact_mod_cast one_lt_ack_succ_left _ _)
-  · obtain ⟨S', hS', hx⟩ := exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le
-      (ε := ε / 2 ^ Fintype.card W) (by positivity) (members ℱ) (homsAt 𝒢)
-      (fun s _ ↦ dependsOn_homsAt s)
+  · obtain ⟨S', hS', hx⟩ := partite_hypergraph_removal (ε := ε / 2 ^ Fintype.card W)
+      (by positivity) (members ℱ) (homsAt 𝒢) (fun s _ ↦ dependsOn_homsAt s)
       ((Nat.cast_le.mpr (Set.ncard_le_ncard setOf_forall_members_subset)).trans
         (hcount.trans (div_le_div_of_nonneg_left (by positivity)
           (by exact_mod_cast ack_pos _ _)

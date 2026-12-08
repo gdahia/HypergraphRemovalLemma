@@ -23,8 +23,7 @@ the vertices of `G` such that `φ '' e` is an edge of `G` for every edge `e` of 
   `|V(G)| ^ |W| / ack (2 * |W| + 11) (|W| + ⌈1 / ε⌉₊)` homomorphisms from `F` has a
   subhypergraph `G'` on the same vertices, without homomorphisms from `F`, that misses at most
   `ε |V(G)| ^ k` edges of `G`.
-* `exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le`:
-  the hypergraph removal lemma, the same for injective homomorphisms, with
+* `hypergraph_removal`: the hypergraph removal lemma, the same for injective homomorphisms, with
   `ack (2 * |W| + 12)`.
 -/
 
@@ -109,9 +108,8 @@ vertices and `G` a hypergraph with finitely many vertices. If there are at most
 `|V(G)| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` injective homomorphisms from `F` to `G`,
 then there is a hypergraph `G'` on the vertices of `G`, with `E(G') ⊆ E(G)` and
 `|E(G) \ E(G')| ≤ ε |V(G)| ^ k`, without injective homomorphisms from `F`. -/
-theorem exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le
-    [Fintype W] {ε : ℝ} (hε : 0 < ε) (F : Hypergraph W) (G : Hypergraph V) {k : ℕ}
-    (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
+theorem hypergraph_removal [Fintype W] {ε : ℝ} (hε : 0 < ε) (F : Hypergraph W) (G : Hypergraph V)
+    {k : ℕ} (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
     (hcount : {φ : W → V | ((∀ w, φ w ∈ V(G)) ∧ ∀ e ∈ E(F), φ '' e ∈ E(G)) ∧ Injective φ}.ncard ≤
       (V(G).ncard : ℝ) ^ Fintype.card W /
         ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :

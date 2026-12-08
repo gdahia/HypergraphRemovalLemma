@@ -22,11 +22,11 @@ only on `e ⊆ J` if membership in it is determined by the restriction of the ma
 
 ## Main statements
 
-* `exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le`: the partite
-  hypergraph removal lemma. Let `E e` depend only on `e` for every `e` in a family `H` of subsets
-  of `J`. If at most `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in every `E e`,
-  then one can remove at most `ε |V| ^ |J|` maps from each `E e`, keeping the dependence on `e`,
-  so that no map lies in all the remaining sets.
+* `partite_hypergraph_removal`: the partite hypergraph removal lemma. Let `E e` depend only on
+  `e` for every `e` in a family `H` of subsets of `J`. If at most
+  `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in every `E e`, then one can remove
+  at most `ε |V| ^ |J|` maps from each `E e`, keeping the dependence on `e`, so that no map lies
+  in all the remaining sets.
 
 ## Proof
 
@@ -269,9 +269,9 @@ end Main
 most `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in `E e` for every `e ∈ H`, then
 there are `E' e ⊆ E e`, depending only on `e` and with `|E e \ E' e| ≤ ε |V| ^ |J|`, such that no
 map lies in `E' e` for every `e ∈ H`. -/
-theorem exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le {J : Type u}
-    [Fintype J] {ε : ℝ} (hε : 0 < ε) {V : Type v} [Fintype V] (H : Finset (Finset J))
-    (E : Finset J → Set (J → V)) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
+theorem partite_hypergraph_removal {J : Type u} [Fintype J] {ε : ℝ} (hε : 0 < ε) {V : Type v}
+    [Fintype V] (H : Finset (Finset J)) (E : Finset J → Set (J → V))
+    (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
     (hcount : {x | ∀ e ∈ H, x ∈ E e}.ncard ≤ (Fintype.card V : ℝ) ^ Fintype.card J /
       ack (2 * Fintype.card J + 10) (Fintype.card J + ⌈1 / ε⌉₊)) :
     ∃ E' : Finset J → Set (J → V),

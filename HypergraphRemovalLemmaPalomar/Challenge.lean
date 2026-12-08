@@ -36,9 +36,9 @@ of `J` and, for `e ∈ H`, let `E e` be a set of maps `J → V` that depends onl
 `|V| ^ |J| / ack (2 * |J| + 10) (|J| + ⌈1 / ε⌉₊)` maps lie in `E e` for every `e ∈ H`, then there
 are `E' e ⊆ E e`, depending only on `e` and with `|E e \ E' e| ≤ ε |V| ^ |J|`, such that no map
 lies in `E' e` for every `e ∈ H`. -/
-theorem exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le' {J : Type u}
-    [Fintype J] {ε : ℝ} (hε : 0 < ε) {V : Type v} [Fintype V] (H : Finset (Finset J))
-    (E : Finset J → Set (J → V)) (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
+theorem partite_hypergraph_removal' {J : Type u} [Fintype J] {ε : ℝ} (hε : 0 < ε) {V : Type v}
+    [Fintype V] (H : Finset (Finset J)) (E : Finset J → Set (J → V))
+    (hE : ∀ e ∈ H, DependsOn (· ∈ E e) e)
     (hcount : {x | ∀ e ∈ H, x ∈ E e}.ncard ≤ (Fintype.card V : ℝ) ^ Fintype.card J /
       ack (2 * Fintype.card J + 10) (Fintype.card J + ⌈1 / ε⌉₊)) :
     ∃ E' : Finset J → Set (J → V),
@@ -102,9 +102,8 @@ vertices and `G` a hypergraph with finitely many vertices. If there are at most
 `G` that send the edges of `F` onto edges of `G`, then there is a hypergraph `G'` on the vertices
 of `G`, with `E(G') ⊆ E(G)` and `|E(G) \ E(G')| ≤ ε |V(G)| ^ k`, into which there is no such
 map. -/
-theorem exists_edgeSet_subset_ncard_sdiff_le_forall_injective_exists_image_notMem_of_ncard_le'
-    {W : Type u} [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v} (F : Hypergraph W)
-    (G : Hypergraph V) {k : ℕ} (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
+theorem hypergraph_removal' {W : Type u} [Fintype W] {ε : ℝ} (hε : 0 < ε) {V : Type v}
+    (F : Hypergraph W) (G : Hypergraph V) {k : ℕ} (hG : V(G).Finite) (hk : ∀ e ∈ E(F), e.ncard ≤ k)
     (hcount : {φ : W → V | ((∀ w, φ w ∈ V(G)) ∧ ∀ e ∈ E(F), φ '' e ∈ E(G)) ∧
       Function.Injective φ}.ncard ≤ (V(G).ncard : ℝ) ^ Fintype.card W /
         ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
@@ -122,8 +121,8 @@ universe u v
 /-- **The graph removal lemma.** Every graph `G` on a finite type `V` with at most
 `|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies of a graph `H` on `W` has a
 subgraph `G'` without copies of `H` that misses at most `ε |V| ^ 2` edges of `G`. -/
-theorem exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le' {W : Type u} [Fintype W]
-    {V : Type v} [Fintype V] {ε : ℝ} (hε : 0 < ε) (H : SimpleGraph W) (G : SimpleGraph V)
+theorem graph_removal' {W : Type u} [Fintype W] {V : Type v} [Fintype V] {ε : ℝ} (hε : 0 < ε)
+    (H : SimpleGraph W) (G : SimpleGraph V)
     (hcount : G.labelledCopyCount H ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
       ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
     ∃ G' ≤ G, (G.edgeSet \ G'.edgeSet).ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free G' :=

@@ -253,8 +253,7 @@ theorem exists_ne_zero_mem_forall_add_single_mem_of_ack_le_card {δ : ℝ} (hδ 
     (A : Finset (ι → G)) (hA : δ * Fintype.card G ^ Fintype.card ι ≤ #A) :
     ∃ x d, d ≠ 0 ∧ x ∈ A ∧ ∀ i, x + Pi.single i d ∈ A := by
   by_contra! hfree
-  obtain ⟨E', hE', hE'free⟩ :=
-    exists_subset_dependsOn_ncard_sdiff_le_forall_exists_notMem_of_ncard_le
+  obtain ⟨E', hE', hE'free⟩ := partite_hypergraph_removal
       (by positivity : 0 < δ / 2 ^ (Fintype.card ι + 1)) facets (edges A)
       (fun _ he ↦ dependsOn_edges he) (ncard_setOf_forall_mem_edges_le_div hδ hG hfree)
   have hG₀ : (0 : ℝ) < Fintype.card G := by exact_mod_cast Fintype.card_pos

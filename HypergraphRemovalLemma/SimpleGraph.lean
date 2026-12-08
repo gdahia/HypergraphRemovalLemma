@@ -20,8 +20,8 @@ simple graphs from the removal lemma for hypergraph-like structures.
 
 ## Main statements
 
-* `SimpleGraph.exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le`: the graph removal
-  lemma. Every graph `G` on a finite type `V` with at most
+* `SimpleGraph.graph_removal`: the graph removal lemma. Every graph `G` on a finite type `V` with
+  at most
   `|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H` has a subgraph `G'`
   without copies of `H` that misses at most `ε |V| ^ 2` edges of `G`.
 * `SimpleGraph.DeleteFar.le_labelledCopyCount`: every graph `G` from which at least `ε |V| ^ 2`
@@ -104,8 +104,8 @@ lemma exists_subset_edgeSet_ncard_le_free_deleteEdges [Fintype W] [Fintype V] {�
 /-- **The graph removal lemma.** Every graph `G` on a finite type `V` with at most
 `|V| ^ |W| / ack (2 * |W| + 12) (|W| + ⌈1 / ε⌉₊)` labelled copies of `H` has a subgraph `G'`
 without copies of `H` that misses at most `ε |V| ^ 2` edges of `G`. -/
-theorem exists_le_ncard_edgeSet_sdiff_le_free_of_labelledCopyCount_le [Fintype W] [Fintype V]
-    {ε : ℝ} (hε : 0 < ε) (H : SimpleGraph W) (G : SimpleGraph V)
+theorem graph_removal [Fintype W] [Fintype V] {ε : ℝ} (hε : 0 < ε) (H : SimpleGraph W)
+    (G : SimpleGraph V)
     (hcount : G.labelledCopyCount H ≤ (Fintype.card V : ℝ) ^ Fintype.card W /
       ack (2 * Fintype.card W + 12) (Fintype.card W + ⌈1 / ε⌉₊)) :
     ∃ G' ≤ G, (G.edgeSet \ G'.edgeSet).ncard ≤ ε * Fintype.card V ^ 2 ∧ H.Free G' := by
